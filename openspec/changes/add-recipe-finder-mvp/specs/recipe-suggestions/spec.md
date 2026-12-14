@@ -69,6 +69,17 @@ For each suggested recipe, the interface SHALL show its image, title, rating, to
 - **WHEN** a recipe's image cannot be loaded
 - **THEN** a placeholder visual is shown instead
 
+### Requirement: Unrecognized lines signal
+When a suggested recipe has ingredient lines not linked to a canonical ingredient, its card SHALL show how many there are, so the user knows that the ready or missing indication may be incomplete.
+
+#### Scenario: Recipe with an unrecognized line
+- **WHEN** a suggested recipe has 0 missing ingredients and 1 unrecognized line
+- **THEN** its card shows "ready to cook" together with "+1 other item"
+
+#### Scenario: Recipe with no unrecognized line
+- **WHEN** every ingredient line of a suggested recipe is linked to a canonical ingredient
+- **THEN** its card shows no unrecognized-lines indication
+
 ### Requirement: Grouping by number of missing ingredients
 The interface SHALL show recipes in successive sections ("ready to cook", "missing 1 ingredient", "missing 2 ingredients"), each titled with its count.
 

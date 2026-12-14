@@ -115,15 +115,17 @@ WITH candidates AS (   -- recipes sharing at least one non-basic ingredient with
 scored AS (
   SELECT ri.recipe_id AS id,
          COUNT(DISTINCT ri.ingredient_id) FILTER (
-           WHERE ri.ingredient_id NOT IN (:have)
+           WHERE ri.ingredient_id IS NOT NULL
+             AND ri.ingredient_id NOT IN (:have)
              AND NOT (i.pantry AND :pantry_on)
-         ) AS missing_count
+         ) AS missing_count,
+         COUNT(*) FILTER (WHERE ri.ingredient_id IS NULL) AS other_count
   FROM recipe_ingredients ri
-  JOIN ingredients i ON i.id = ri.ingredient_id   -- unlinked lines excluded
+  LEFT JOIN ingredients i ON i.id = ri.ingredient_id   -- unlinked lines kept, for other_count
   WHERE ri.recipe_id IN (SELECT recipe_id FROM candidates)
   GROUP BY ri.recipe_id
 )
-SELECT r.*, s.missing_count
+SELECT r.*, s.missing_count, s.other_count
 FROM scored s
 JOIN recipes r ON r.id = s.id
 WHERE s.missing_count <= 2
@@ -133,7 +135,7 @@ LIMIT 20 OFFSET :offset;
 
 - `candidates` restricts the computation to recipes sharing at least one non-basic ingredient with the user (served by the index on `ingredient_id`), instead of scoring all 10,000 recipes. It also implements the "at least one shared non-basic ingredient" rule, so no separate shared counter is needed.
 - `scored` works on `recipe_ingredients` alone; `recipes` is joined only at the end, for the displayed columns.
-- The inner join on `ingredients` drops unlinked lines (`ingredient_id IS NULL`): they never count as missing.
+- Unlinked lines (`ingredient_id IS NULL`) never count as missing (`IS NOT NULL` in the filter): counting them would leave most recipes never "ready to cook" whatever the user has (an estimate with a 500-entry vocabulary gives ~75% of recipes with at least one unlinked line, ~20% with three or more). They are counted separately in `other_count`, which the card shows ("+1 other item") so the compromise stays visible; the left join keeps them for that count.
 - `COUNT(DISTINCT …)` counts an ingredient appearing on several lines once.
 - `r.id` as the last sort key makes pagination deterministic.
 
@@ -162,7 +164,7 @@ LIMIT 10;
 | Endpoint | Parameters | Response |
 |---|---|---|
 | `GET /api/ingredients` | `q` | `[{id, name}]` (10 max) |
-| `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, raw_category, missing_count, missing: [names]}], counts: {"0": n, "1": n, "2": n}, total, page}` |
+| `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, raw_category, missing_count, missing: [names], other_count}], counts: {"0": n, "1": n, "2": n}, total, page}` |
 | `GET /api/recipes/:id` | `ingredient_ids[]`, `pantry` | recipe + `ingredients: [{text, status: have|missing|pantry|other}]` + `have_count`, `known_count`; 404 if not found |
 
 Plain JSON serialization in controllers (or dedicated objects), with no additional library.
@@ -192,7 +194,7 @@ Not part of the MVP. Documented because "It's dinner time!" makes a "main dishes
 
 ## Risks / Trade-offs
 
-- [Unlinked lines are ignored: a recipe can be "ready" while requiring a product missing from the vocabulary] → these lines are shown as "other" in the details; the coverage report guides vocabulary enrichment.
+- [Unlinked lines are ignored: a recipe can be "ready" while requiring a product missing from the vocabulary] → the card shows "+N other item(s)" and the details show these lines as "other"; the coverage report guides vocabulary enrichment.
 - [An "A and B" line is linked to a single ingredient] → mostly basics ("salt and pepper") or alternatives ("butter or margarine"), with no effect on missing counts; documented limitation.
 - [Merging substitutable ingredients: less precision] → deliberate choice in favor of "what can I cook tonight"; explicit, documented curation rule.
 - [Approximate search: letter swaps ("onoin") are poorly tolerated, aliases are not searched] → limitations documented in the README.

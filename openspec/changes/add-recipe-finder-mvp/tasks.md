@@ -31,8 +31,8 @@
 
 ## 6. Recipe suggestions
 
-- [ ] 6.1 Implement the suggestions query (design D5): missing ingredients, pantry basics, unlinked lines ignored, at least one shared ingredient, at most 2 missing, ranking, pages of 20, counts; verify with tests on a small dataset every scenario of the `recipe-suggestions` spec
-- [ ] 6.2 Expose `GET /api/recipes` with the names of each recipe's missing ingredients; verify with a request test the response shape (recipes, counts, total, page) and the no-ingredient case
+- [ ] 6.1 Implement the suggestions query (design D5): missing ingredients, pantry basics, unlinked lines ignored but counted in `other_count`, at least one shared ingredient, at most 2 missing, ranking, pages of 20, counts; verify with tests on a small dataset every scenario of the `recipe-suggestions` spec
+- [ ] 6.2 Expose `GET /api/recipes` with the names of each recipe's missing ingredients; verify with a request test the response shape (recipes with `other_count`, counts, total, page) and the no-ingredient case
 
 ## 7. Recipe details
 
@@ -46,7 +46,7 @@
 
 ## 9. Interface: suggestions and details
 
-- [ ] 9.1 Show suggestions in sections titled by number of missing ingredients with counts, cards (image with placeholder, title, rating, time, raw category when present, "Missing: …" or "ready to cook") and "Show more"; verify manually with "egg, milk, cheddar cheese, bacon, onion" that order and counts match the API
+- [ ] 9.1 Show suggestions in sections titled by number of missing ingredients with counts, cards (image with placeholder, title, rating, time, raw category when present, "Missing: …" or "ready to cook", "+N other item(s)" when `other_count` > 0) and "Show more"; verify manually with "egg, milk, cheddar cheese, bacon, onion" that order and counts match the API
 - [ ] 9.2 Show the "no recipe" state; verify with an unlikely ingredient list
 - [ ] 9.3 Show details in a modal (full screen on mobile) with line statuses and the summary; verify that closing it keeps the list and the scroll position of the results
 - [ ] 9.4 Check the layout at mobile width (390 px) and on desktop for the three screens
