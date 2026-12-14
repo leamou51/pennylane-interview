@@ -48,10 +48,11 @@ The front end calls the API with relative paths (`/api/...`). In development, Vi
 recipes                    recipe_ingredients                ingredients
 -------                    ------------------                -----------
 id                         id                                id
-title                      recipe_id      FK, index          name    UNIQUE (btree)
-prep_time    int (min)     position       int                        GIN (name gin_trgm_ops)
+title                      recipe_id      FK                 name    UNIQUE (btree)
+prep_time    int (min)     position       int (from 1)               GIN (name gin_trgm_ops)
 cook_time    int (min)     raw_text       text               pantry  bool
 total_time   int (min)     ingredient_id  FK NULL, index
+                           UNIQUE (recipe_id, position)
 rating       decimal
 raw_category
 author
@@ -59,6 +60,9 @@ image_url
 ```
 
 - `recipe_ingredients` holds one row per raw line: it serves both the details view (`raw_text` ordered by `position`) and the computation (`ingredient_id`).
+  - `raw_text` is the line exactly as in the dataset. It keeps quantities and details (there is no quantity column), keeps unlinked lines displayable as "other", and allows linking to be recomputed from the database after a vocabulary change, without rereading the dataset.
+  - `position` is the line's rank in the dataset's `ingredients` array, starting at 1. A table has no intrinsic order, so it is required to display lines in their original order.
+  - The unique index on `(recipe_id, position)` guarantees a recipe never has two lines at the same rank (a safeguard for the idempotent import) and serves `ORDER BY position` in the details view. It replaces a plain index on `recipe_id`, of which it is a prefix.
 - `raw_category` stores the dataset category as provided (empty → `NULL`). It is only displayed. The name leaves room for a normalized `category` taken from a closed set of values (bonus, D10), with `raw_category` remaining the untouched source.
 - `total_time` is stored (summed at import) to simplify a future time filter or sort; 0 means unknown.
 - No popularity column on `ingredients` (such as `recipes_count`): it would denormalize data that must be maintained whenever recipes are added or removed, and would make ingredients depend on recipes. Autocomplete ranking relies on text relevance (D6) and quick add on a fixed front-end list.
