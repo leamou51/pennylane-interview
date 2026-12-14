@@ -59,7 +59,7 @@ The system SHALL return suggested recipes in pages of 20, along with the total n
 - **THEN** the next 20 ranked recipes are appended, with no duplicate
 
 ### Requirement: Information shown per recipe
-For each suggested recipe, the interface SHALL show its image, title, rating, total time (unless unknown), category, and either a "ready to cook" indication or the names of the missing ingredients.
+For each suggested recipe, the interface SHALL show its image, title, rating, total time (unless unknown), raw category (unless missing), and either a "ready to cook" indication or the names of the missing ingredients.
 
 #### Scenario: Recipe with one missing ingredient
 - **WHEN** a suggested recipe's only missing ingredient is "spaghetti squash"

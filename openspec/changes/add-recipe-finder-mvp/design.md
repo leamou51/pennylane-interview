@@ -7,6 +7,7 @@ Empty repository (README and OpenSpec configuration only). See `proposal.md` for
 Findings on the dataset (`recipes-en.json`, 10,013 recipes) that shape the design:
 
 - Fields: `title`, `prep_time`, `cook_time`, `ingredients` (free-text lines), `ratings`, `category`, `author`, `image`. `cuisine` is always empty (ignored). 303 recipes have a total time of 0.
+- `category` has 983 distinct values (248 used once, 65 recipes without one) of mixed nature: dish type ("Muffins"), cuisine ("Mexican Recipes"), main ingredient ("Chicken Breasts") or catch-all ("Everyday Cooking", 373 recipes).
 - 96,417 ingredient lines, 33,230 distinct. After heuristic cleaning (quantities, units, parentheses, descriptors), ~6,330 distinct names remain; the 500 most frequent cover ~85% of lines, the 1,000 most frequent ~91%.
 - Images are external URLs (meredithcorp) whose availability is not guaranteed.
 
@@ -52,12 +53,13 @@ prep_time    int (min)     position       int                        GIN (name g
 cook_time    int (min)     raw_text       text               pantry  bool
 total_time   int (min)     ingredient_id  FK NULL, index
 rating       decimal
-category
+raw_category
 author
 image_url
 ```
 
 - `recipe_ingredients` holds one row per raw line: it serves both the details view (`raw_text` ordered by `position`) and the computation (`ingredient_id`).
+- `raw_category` stores the dataset category as provided (empty → `NULL`). It is only displayed. The name leaves room for a normalized `category` taken from a closed set of values (bonus, D10), with `raw_category` remaining the untouched source.
 - `total_time` is stored (summed at import) to simplify a future time filter or sort; 0 means unknown.
 - No popularity column on `ingredients` (such as `recipes_count`): it would denormalize data that must be maintained whenever recipes are added or removed, and would make ingredients depend on recipes. Autocomplete ranking relies on text relevance (D6) and quick add on a fixed front-end list.
 - Aliases are not stored in the database: they are only used during import.
@@ -143,7 +145,7 @@ LIMIT 10;
 | Endpoint | Parameters | Response |
 |---|---|---|
 | `GET /api/ingredients` | `q` | `[{id, name}]` (10 max) |
-| `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, category, missing_count, missing: [names]}], counts: {"0": n, "1": n, "2": n}, total, page}` |
+| `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, raw_category, missing_count, missing: [names]}], counts: {"0": n, "1": n, "2": n}, total, page}` |
 | `GET /api/recipes/:id` | `ingredient_ids[]`, `pantry` | recipe + `ingredients: [{text, status: have|missing|pantry|other}]` + `have_count`, `known_count`; 404 if not found |
 
 Plain JSON serialization in controllers (or dedicated objects), with no additional library.
@@ -158,6 +160,19 @@ A single page: a "My ingredients" column (Mantine autocomplete, removable pills,
 
 Deployment happens at the end of the project. Choices D1 (relative calls, configuration through environment variables) and D4 (explicit, idempotent import) keep it possible on any host: multi-stage Docker image (front-end build copied into `backend/public`), migrations at release, import run once by hand.
 
+### D10. Bonus: normalized category
+
+Not part of the MVP. Documented because "It's dinner time!" makes a "main dishes" filter directly relevant: without it, someone with eggs, milk and flour first sees muffins and pancakes.
+
+- **Taxonomy:** `category` column on `recipes`, from a closed set: `breakfast`, `starter`, `main`, `side`, `dessert`, `bread`, `other`; `NULL` when unclassified. Four values (breakfast, starter, main, dessert) are not enough for this dataset: breads are ~13% of recipes, side dishes are common, and some recipes are not dishes at all (sauces, seasonings, drinks, pet treats).
+- **Reference file:** `backend/db/data/categories.yml`, versioned: ordered keyword rules per category, plus explicit overrides for raw categories the rules get wrong (e.g. "Egg Salad" → `starter`).
+- **Classification at import:** (1) rules applied to `raw_category`; (2) otherwise rules applied to the title; (3) otherwise `NULL`. The import reports the share classified by each source and the most frequent unclassified raw categories, so that rules and overrides can be enriched.
+- **Prototype figures** (7 rules, ~60 keywords): 76.6% classified through the raw category, 15.4% through the title, 8.0% unclassified (mostly "Everyday Cooking", cuisines and diets).
+- **Rule order is a product decision:** "Chicken Soup" (starter or main?), "Chocolate Muffins" (dessert or breakfast?). Ambiguous cases go to overrides; some will remain debatable.
+- **Exposure:** a `category` filter on `GET /api/recipes` and a category selector in the interface, both optional.
+
+*Alternatives:* manual mapping of each raw category (400 categories for 87% coverage: not sustainable); a `categories` table with a foreign key (the mapping is not always per raw category, because of the title fallback); offline LLM classification of title and ingredients, reviewed and versioned (could cover the last ~8%, but opaque and costly to review; an explicit unclassified bucket is preferred).
+
 ## Risks / Trade-offs
 
 - [Unlinked lines are ignored: a recipe can be "ready" while requiring a product missing from the vocabulary] → these lines are shown as "other" in the details; the coverage report guides vocabulary enrichment.
@@ -167,6 +182,7 @@ Deployment happens at the end of the project. Choices D1 (relative calls, config
 - [Similarity threshold tuned on a sample] → validate against the real vocabulary with a set of common typos before settling on it.
 - [Trigram index probably unused by the planner on ~500 rows] → accepted: it reflects intent and holds if the vocabulary grows.
 - [External images unavailable] → placeholder visual; check a sample of URLs early.
+- [Bonus category classification: debatable cases and ~8% unclassified] → explicit overrides, visible "unclassified" bucket rather than a forced guess.
 - [Deployment at the end: build or remote import problems discovered late] → keep a time buffer; a demo video is accepted as a last resort.
 
 ## Migration Plan

@@ -15,7 +15,7 @@
 - README: 2 to 3 user stories, technical choices, accepted limitations, use of AI tools.
 - Online deployment, done as the last step.
 
-Out of MVP scope (bonus if time allows): total time filter, sort selection, "Got yeast? +N recipes" suggestion, filter loosening suggestions, local persistence of ingredients. Excluded: user accounts, ingredient hierarchy, quantities, alias search in autocomplete.
+Out of MVP scope (bonus if time allows): total time filter, sort selection, "Got yeast? +N recipes" suggestion, filter loosening suggestions, local persistence of ingredients, normalized recipe category (breakfast, starter, main, side, dessert, bread, other) with a category filter (see design D10). Excluded: user accounts, ingredient hierarchy, quantities, alias search in autocomplete.
 
 ## Capabilities
 

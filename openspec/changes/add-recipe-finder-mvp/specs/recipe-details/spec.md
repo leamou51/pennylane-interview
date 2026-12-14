@@ -7,7 +7,7 @@ Lets the user view a suggested recipe and know exactly, ingredient by ingredient
 ## ADDED Requirements
 
 ### Requirement: Viewing a recipe
-The system SHALL let the user view a recipe with its image, title, rating, category, author, prep, cook and total times, and all its raw ingredient lines in their original order.
+The system SHALL let the user view a recipe with its image, title, rating, raw category (unless missing), author, prep, cook and total times, and all its raw ingredient lines in their original order.
 
 #### Scenario: Opening the details
 - **WHEN** the user opens a recipe from the suggestions
