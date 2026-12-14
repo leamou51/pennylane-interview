@@ -106,29 +106,42 @@ The import is an explicit, idempotent task (`recipes:import`): vocabulary loaded
 ### D5. Suggestions computed in one query
 
 ```sql
-WITH scored AS (
-  SELECT r.id,
+WITH candidates AS (   -- recipes sharing at least one non-basic ingredient with the user
+  SELECT ri.recipe_id
+  FROM recipe_ingredients ri
+  JOIN ingredients i ON i.id = ri.ingredient_id
+  WHERE ri.ingredient_id IN (:have) AND NOT i.pantry
+),
+scored AS (
+  SELECT ri.recipe_id AS id,
          COUNT(DISTINCT ri.ingredient_id) FILTER (
-           WHERE ri.ingredient_id <> ALL(:have)
+           WHERE ri.ingredient_id NOT IN (:have)
              AND NOT (i.pantry AND :pantry_on)
-         ) AS missing_count,
-         COUNT(*) FILTER (
-           WHERE ri.ingredient_id = ANY(:have) AND NOT i.pantry
-         ) AS shared_count
-  FROM recipes r
-  JOIN recipe_ingredients ri ON ri.recipe_id = r.id
-  JOIN ingredients i         ON i.id = ri.ingredient_id   -- unlinked lines excluded
-  GROUP BY r.id
+         ) AS missing_count
+  FROM recipe_ingredients ri
+  JOIN ingredients i ON i.id = ri.ingredient_id   -- unlinked lines excluded
+  WHERE ri.recipe_id IN (SELECT recipe_id FROM candidates)
+  GROUP BY ri.recipe_id
 )
-SELECT ... FROM scored JOIN recipes r USING (id)
-WHERE missing_count <= 2 AND shared_count > 0
-ORDER BY missing_count, r.rating DESC, r.id
+SELECT r.*, s.missing_count
+FROM scored s
+JOIN recipes r ON r.id = s.id
+WHERE s.missing_count <= 2
+ORDER BY s.missing_count, r.rating DESC, r.id
 LIMIT 20 OFFSET :offset;
 ```
 
-Per-missing-count totals come from the same CTE (`GROUP BY missing_count`). The names of the missing ingredients for the recipes on the page come from a second query restricted to that page's identifiers. `r.id` as the last sort key makes pagination deterministic.
+- `candidates` restricts the computation to recipes sharing at least one non-basic ingredient with the user (served by the index on `ingredient_id`), instead of scoring all 10,000 recipes. It also implements the "at least one shared non-basic ingredient" rule, so no separate shared counter is needed.
+- `scored` works on `recipe_ingredients` alone; `recipes` is joined only at the end, for the displayed columns.
+- The inner join on `ingredients` drops unlinked lines (`ingredient_id IS NULL`): they never count as missing.
+- `COUNT(DISTINCT …)` counts an ingredient appearing on several lines once.
+- `r.id` as the last sort key makes pagination deterministic.
 
-*Alternatives:* a response grouped by number of missing ingredients with per-group pagination (several queries or window functions for the same rendering); a precomputed `missing_count` column (impossible, it depends on the user).
+**Parameters.** `:have`, `:pantry_on` and `:offset` are named bind parameters filled by the back end from the HTTP request, never interpolated: `:have` from `ingredient_ids[]` (cast to integers, duplicates removed), `:pantry_on` from `pantry` (boolean, default `true`), `:offset` from `page` (`(page - 1) * 20`, page defaulting to 1). The query is run with Rails named binds (`sanitize_sql_array` / `find_by_sql`), which expand an array into a comma-separated list, hence `IN (:have)` rather than `= ANY(:have)`. An empty `ingredient_ids[]` is handled before the query (empty result), because `IN ()` is invalid SQL and the interface requires at least one ingredient anyway.
+
+**Per-missing-count totals** come from a second query over the same CTEs (`SELECT missing_count, COUNT(*) FROM scored WHERE missing_count <= 2 GROUP BY missing_count`). The names of the missing ingredients for the recipes on the page come from a third query restricted to that page's identifiers.
+
+*Alternatives:* a response grouped by number of missing ingredients with per-group pagination (several queries or window functions for the same rendering); a precomputed `missing_count` column (impossible, it depends on the user); totals in the same query through window functions (`COUNT(*) FILTER (WHERE missing_count = 0) OVER ()`, one per group), which avoids computing the CTEs twice but repeats the totals on every row, returns no totals for an empty page and is harder to read, for a gain of a few milliseconds at this scale.
 
 ### D6. Ingredient search: `ILIKE` + `word_similarity`
 
