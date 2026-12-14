@@ -7,7 +7,7 @@ Populates the recipe database from the provided dataset and links each free-text
 ## ADDED Requirements
 
 ### Requirement: Recipe import
-The system SHALL import each recipe of the dataset with its title, prep time, cook time, total time (sum of both), rating, raw category (the dataset category as provided), author, image URL and raw ingredient lines in their original order.
+The system SHALL import each recipe of the dataset with its title, prep time, cook time, total time (sum of both, or unknown when both are 0), rating, raw category (the dataset category as provided), author, image URL and raw ingredient lines in their original order.
 
 #### Scenario: Imported recipe
 - **WHEN** the import processes the recipe "Golden Sweet Cornbread"
@@ -19,7 +19,11 @@ The system SHALL import each recipe of the dataset with its title, prep time, co
 
 #### Scenario: Unknown time
 - **WHEN** a recipe has a prep time and a cook time both equal to 0
-- **THEN** it is imported with a total time of 0, treated as unknown
+- **THEN** it is imported with no total time (unknown), and its prep time and cook time are kept as 0
+
+#### Scenario: No-cook recipe
+- **WHEN** a recipe has a prep time of 10 and a cook time of 0
+- **THEN** it is imported with a total time of 10 minutes
 
 ### Requirement: Idempotent import
 The import SHALL be an explicit operation that can be run again without creating duplicate recipes or ingredient lines.

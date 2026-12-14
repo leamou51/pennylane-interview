@@ -6,7 +6,7 @@ Empty repository (README and OpenSpec configuration only). See `proposal.md` for
 
 Findings on the dataset (`recipes-en.json`, 10,013 recipes) that shape the design:
 
-- Fields: `title`, `prep_time`, `cook_time`, `ingredients` (free-text lines), `ratings`, `category`, `author`, `image`. `cuisine` is always empty (ignored). 303 recipes have a total time of 0.
+- Fields: `title`, `prep_time`, `cook_time`, `ingredients` (free-text lines), `ratings`, `category`, `author`, `image`. `cuisine` is always empty (ignored). 303 recipes have both `prep_time` and `cook_time` at 0 (time unknown); `cook_time` alone is 0 for 1,566 recipes (often no-cook dishes, a genuine zero).
 - `category` has 983 distinct values (248 used once, 65 recipes without one) of mixed nature: dish type ("Muffins"), cuisine ("Mexican Recipes"), main ingredient ("Chicken Breasts") or catch-all ("Everyday Cooking", 373 recipes).
 - 96,417 ingredient lines, 33,230 distinct. After heuristic cleaning (quantities, units, parentheses, descriptors), ~6,330 distinct names remain; the 500 most frequent cover ~85% of lines, the 1,000 most frequent ~91%.
 - Images are external URLs (meredithcorp) whose availability is not guaranteed.
@@ -51,7 +51,7 @@ id                         id                                id
 title                      recipe_id      FK                 name    UNIQUE (btree)
 prep_time    int (min)     position       int (from 1)               GIN (name gin_trgm_ops)
 cook_time    int (min)     raw_text       text               pantry  bool
-total_time   int (min)     ingredient_id  FK NULL, index
+total_time   int NULL      ingredient_id  FK NULL, index
                            UNIQUE (recipe_id, position)
 rating       decimal
 raw_category
@@ -64,7 +64,7 @@ image_url
   - `position` is the line's rank in the dataset's `ingredients` array, starting at 1. A table has no intrinsic order, so it is required to display lines in their original order.
   - The unique index on `(recipe_id, position)` guarantees a recipe never has two lines at the same rank (a safeguard for the idempotent import) and serves `ORDER BY position` in the details view. It replaces a plain index on `recipe_id`, of which it is a prefix.
 - `raw_category` stores the dataset category as provided (empty → `NULL`). It is only displayed. The name leaves room for a normalized `category` taken from a closed set of values (bonus, D10), with `raw_category` remaining the untouched source.
-- `total_time` is stored (summed at import) to simplify a future time filter or sort; 0 means unknown.
+- `total_time` is stored (computed at import) to simplify a future time filter or sort. It is `NULL` when `prep_time` and `cook_time` are both 0, otherwise their sum. `prep_time` and `cook_time` keep the dataset values, since a single 0 can be genuine (no-cook recipe). `NULL` rather than 0 for "unknown": Postgres sorts `NULL` last in ascending order and `total_time <= 15` excludes it, so a time sort or filter needs no special case, whereas 0 would put unknown recipes first and inside every time filter.
 - No popularity column on `ingredients` (such as `recipes_count`): it would denormalize data that must be maintained whenever recipes are added or removed, and would make ingredients depend on recipes. Autocomplete ranking relies on text relevance (D6) and quick add on a fixed front-end list.
 - Aliases are not stored in the database: they are only used during import.
 
