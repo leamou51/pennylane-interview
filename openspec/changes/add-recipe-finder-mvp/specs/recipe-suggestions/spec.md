@@ -2,83 +2,83 @@
 
 ## Purpose
 
-Propose à l'utilisateur les recettes qu'il peut cuisiner avec ses ingrédients, en mettant en avant celles qui ne demandent aucune course, puis celles auxquelles il ne manque qu'un ou deux ingrédients.
+Suggests the recipes the user can cook with their ingredients, highlighting those that need no shopping first, then those missing only one or two ingredients.
 
 ## ADDED Requirements
 
-### Requirement: Calcul des ingrédients manquants
-Pour une recette donnée, le système SHALL compter comme manquants les ingrédients canoniques distincts de la recette qui ne figurent pas dans la liste de l'utilisateur. Les basiques du placard ne sont pas comptés quand l'utilisateur déclare les avoir. Les lignes non rattachées à un ingrédient canonique ne sont jamais comptées.
+### Requirement: Counting missing ingredients
+For a given recipe, the system SHALL count as missing the recipe's distinct canonical ingredients that are not in the user's list. Pantry basics are not counted when the user states they have them. Lines not linked to a canonical ingredient are never counted.
 
-#### Scenario: Tous les ingrédients disponibles
-- **WHEN** l'utilisateur a « egg », « milk » et « bacon » et qu'une recette demande « egg », « milk », « bacon » et « salt » avec les basiques du placard activés
-- **THEN** la recette a 0 ingrédient manquant
+#### Scenario: All ingredients available
+- **WHEN** the user has "egg", "milk" and "bacon" and a recipe requires "egg", "milk", "bacon" and "salt" with pantry basics on
+- **THEN** the recipe has 0 missing ingredients
 
-#### Scenario: Basiques du placard désactivés
-- **WHEN** la même recette est évaluée avec les basiques du placard désactivés
-- **THEN** la recette a 1 ingrédient manquant, « salt »
+#### Scenario: Pantry basics off
+- **WHEN** the same recipe is evaluated with pantry basics off
+- **THEN** the recipe has 1 missing ingredient, "salt"
 
-#### Scenario: Ligne non reconnue
-- **WHEN** une recette contient une ligne non rattachée à un ingrédient canonique
-- **THEN** cette ligne n'augmente pas le nombre d'ingrédients manquants
+#### Scenario: Unrecognized line
+- **WHEN** a recipe contains a line not linked to a canonical ingredient
+- **THEN** that line does not increase the number of missing ingredients
 
-#### Scenario: Ingrédient présent sur plusieurs lignes
-- **WHEN** une recette mentionne « butter » sur deux lignes et que l'utilisateur ne l'a pas, basiques du placard désactivés
-- **THEN** « butter » compte pour un seul ingrédient manquant
+#### Scenario: Ingredient on several lines
+- **WHEN** a recipe mentions "butter" on two lines and the user does not have it, with pantry basics off
+- **THEN** "butter" counts as a single missing ingredient
 
-### Requirement: Recettes proposées
-Le système SHALL proposer uniquement les recettes ayant au plus 2 ingrédients manquants et partageant au moins un ingrédient non basique avec la liste de l'utilisateur.
+### Requirement: Suggested recipes
+The system SHALL suggest only recipes with at most 2 missing ingredients that share at least one non-basic ingredient with the user's list.
 
-#### Scenario: Trop d'ingrédients manquants
-- **WHEN** une recette a 3 ingrédients manquants
-- **THEN** elle n'est pas proposée
+#### Scenario: Too many missing ingredients
+- **WHEN** a recipe has 3 missing ingredients
+- **THEN** it is not suggested
 
-#### Scenario: Recette composée uniquement de basiques
-- **WHEN** une recette ne contient que des basiques du placard et aucun ingrédient de la liste de l'utilisateur
-- **THEN** elle n'est pas proposée
+#### Scenario: Recipe made only of basics
+- **WHEN** a recipe contains only pantry basics and none of the user's ingredients
+- **THEN** it is not suggested
 
-### Requirement: Classement des recettes
-Les recettes proposées SHALL être classées par nombre d'ingrédients manquants croissant, puis par note décroissante.
+### Requirement: Recipe ranking
+Suggested recipes SHALL be ranked by increasing number of missing ingredients, then by decreasing rating.
 
-#### Scenario: Prête à cuisiner avant manquante
-- **WHEN** une recette notée 4.2 a 0 ingrédient manquant et une recette notée 5.0 en a 1
-- **THEN** la recette notée 4.2 apparaît en premier
+#### Scenario: Ready to cook before missing
+- **WHEN** a recipe rated 4.2 has 0 missing ingredients and a recipe rated 5.0 has 1
+- **THEN** the recipe rated 4.2 appears first
 
-#### Scenario: Égalité de manquants
-- **WHEN** deux recettes ont chacune 1 ingrédient manquant, notées 4.5 et 4.8
-- **THEN** la recette notée 4.8 apparaît en premier
+#### Scenario: Same number of missing ingredients
+- **WHEN** two recipes each have 1 missing ingredient, rated 4.5 and 4.8
+- **THEN** the recipe rated 4.8 appears first
 
-### Requirement: Pagination et compteurs
-Le système SHALL renvoyer les recettes proposées par pages de 20, accompagnées du nombre total de recettes proposées pour chaque nombre d'ingrédients manquants (0, 1 et 2).
+### Requirement: Pagination and counts
+The system SHALL return suggested recipes in pages of 20, along with the total number of suggested recipes for each number of missing ingredients (0, 1 and 2).
 
-#### Scenario: Première page
-- **WHEN** 176 recettes sont proposées
-- **THEN** la première page contient les 20 premières recettes du classement et les compteurs par nombre de manquants totalisent 176
+#### Scenario: First page
+- **WHEN** 176 recipes are suggested
+- **THEN** the first page contains the first 20 ranked recipes and the per-missing-count totals add up to 176
 
-#### Scenario: Page suivante
-- **WHEN** l'utilisateur demande à voir plus de recettes
-- **THEN** les 20 recettes suivantes du classement sont ajoutées à la suite, sans doublon
+#### Scenario: Next page
+- **WHEN** the user asks to see more recipes
+- **THEN** the next 20 ranked recipes are appended, with no duplicate
 
-### Requirement: Informations affichées par recette
-Pour chaque recette proposée, l'interface SHALL afficher son image, son titre, sa note, son temps total (sauf s'il est inconnu), sa catégorie, et soit l'indication « prête à cuisiner », soit le nom des ingrédients manquants.
+### Requirement: Information shown per recipe
+For each suggested recipe, the interface SHALL show its image, title, rating, total time (unless unknown), category, and either a "ready to cook" indication or the names of the missing ingredients.
 
-#### Scenario: Recette avec un manquant
-- **WHEN** une recette proposée a pour seul ingrédient manquant « spaghetti squash »
-- **THEN** sa carte affiche « Missing: spaghetti squash »
+#### Scenario: Recipe with one missing ingredient
+- **WHEN** a suggested recipe's only missing ingredient is "spaghetti squash"
+- **THEN** its card shows "Missing: spaghetti squash"
 
-#### Scenario: Image indisponible
-- **WHEN** l'image d'une recette ne peut pas être chargée
-- **THEN** un visuel de remplacement est affiché à sa place
+#### Scenario: Image unavailable
+- **WHEN** a recipe's image cannot be loaded
+- **THEN** a placeholder visual is shown instead
 
-### Requirement: Regroupement par nombre de manquants
-L'interface SHALL afficher les recettes en sections successives (« prêtes à cuisiner », « 1 ingrédient manquant », « 2 ingrédients manquants »), chacune titrée avec son compteur.
+### Requirement: Grouping by number of missing ingredients
+The interface SHALL show recipes in successive sections ("ready to cook", "missing 1 ingredient", "missing 2 ingredients"), each titled with its count.
 
-#### Scenario: Sections affichées
-- **WHEN** 9 recettes n'ont aucun manquant et 167 en ont 1
-- **THEN** la section « prêtes à cuisiner » affiche le compteur 9 et précède la section « 1 ingrédient manquant » qui affiche 167
+#### Scenario: Sections displayed
+- **WHEN** 9 recipes have no missing ingredient and 167 have 1
+- **THEN** the "ready to cook" section shows the count 9 and comes before the "missing 1 ingredient" section, which shows 167
 
-### Requirement: Absence de résultat
-Quand aucune recette n'est proposée, l'interface SHALL l'indiquer et inviter l'utilisateur à ajouter des ingrédients.
+### Requirement: No results
+When no recipe is suggested, the interface SHALL say so and invite the user to add ingredients.
 
-#### Scenario: Aucune recette
-- **WHEN** aucune recette n'a au plus 2 ingrédients manquants
-- **THEN** l'interface affiche un message indiquant qu'aucune recette ne correspond et suggère d'ajouter des ingrédients
+#### Scenario: No recipe
+- **WHEN** no recipe has at most 2 missing ingredients
+- **THEN** the interface shows a message saying that no recipe matches and suggests adding ingredients

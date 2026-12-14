@@ -2,51 +2,51 @@
 
 ## Purpose
 
-Permet à l'utilisateur de consulter une recette proposée et de savoir précisément, ingrédient par ingrédient, ce qu'il a déjà et ce qu'il lui manquerait.
+Lets the user view a suggested recipe and know exactly, ingredient by ingredient, what they already have and what they would be missing.
 
 ## ADDED Requirements
 
-### Requirement: Consultation d'une recette
-Le système SHALL permettre de consulter une recette avec son image, son titre, sa note, sa catégorie, son auteur, ses temps de préparation, de cuisson et total, et toutes ses lignes d'ingrédients brutes dans leur ordre d'origine.
+### Requirement: Viewing a recipe
+The system SHALL let the user view a recipe with its image, title, rating, category, author, prep, cook and total times, and all its raw ingredient lines in their original order.
 
-#### Scenario: Ouverture du détail
-- **WHEN** l'utilisateur ouvre une recette depuis les suggestions
-- **THEN** le détail de la recette s'affiche avec toutes ses lignes d'ingrédients dans l'ordre d'origine
+#### Scenario: Opening the details
+- **WHEN** the user opens a recipe from the suggestions
+- **THEN** the recipe details are shown with all ingredient lines in their original order
 
-#### Scenario: Recette inexistante
-- **WHEN** le détail d'une recette inexistante est demandé
-- **THEN** le système répond que la recette est introuvable
+#### Scenario: Nonexistent recipe
+- **WHEN** the details of a nonexistent recipe are requested
+- **THEN** the system responds that the recipe was not found
 
-#### Scenario: Retour aux suggestions
-- **WHEN** l'utilisateur quitte le détail d'une recette
-- **THEN** il retrouve les suggestions dans l'état où il les avait laissées
+#### Scenario: Back to suggestions
+- **WHEN** the user leaves a recipe's details
+- **THEN** they find the suggestions in the state they left them
 
-### Requirement: Statut de chaque ligne d'ingrédient
-Chaque ligne d'ingrédient du détail SHALL porter un statut calculé à partir de la liste de l'utilisateur et de l'interrupteur des basiques du placard : « disponible », « manquant », « basique du placard » ou « autre » (ligne non rattachée à un ingrédient canonique).
+### Requirement: Status of each ingredient line
+Each ingredient line in the details SHALL carry a status computed from the user's list and the pantry basics switch: "have", "missing", "pantry" or "other" (line not linked to a canonical ingredient).
 
-#### Scenario: Ingrédient disponible
-- **WHEN** l'utilisateur a « egg » et que la recette contient la ligne « 2 eggs »
-- **THEN** la ligne « 2 eggs » a le statut « disponible »
+#### Scenario: Available ingredient
+- **WHEN** the user has "egg" and the recipe contains the line "2 eggs"
+- **THEN** the line "2 eggs" has the status "have"
 
-#### Scenario: Ingrédient manquant
-- **WHEN** l'utilisateur n'a pas « spaghetti squash » et que la recette en contient une ligne
-- **THEN** cette ligne a le statut « manquant »
+#### Scenario: Missing ingredient
+- **WHEN** the user does not have "spaghetti squash" and the recipe contains a line for it
+- **THEN** that line has the status "missing"
 
-#### Scenario: Basique du placard
-- **WHEN** les basiques du placard sont activés et que la recette contient « ½ teaspoon salt »
-- **THEN** cette ligne a le statut « basique du placard »
+#### Scenario: Pantry basic
+- **WHEN** pantry basics are on and the recipe contains "½ teaspoon salt"
+- **THEN** that line has the status "pantry"
 
-#### Scenario: Basique du placard désactivé
-- **WHEN** les basiques du placard sont désactivés, que l'utilisateur n'a pas « salt » et que la recette contient « ½ teaspoon salt »
-- **THEN** cette ligne a le statut « manquant »
+#### Scenario: Pantry basics off
+- **WHEN** pantry basics are off, the user does not have "salt" and the recipe contains "½ teaspoon salt"
+- **THEN** that line has the status "missing"
 
-#### Scenario: Ligne non reconnue
-- **WHEN** une ligne n'est rattachée à aucun ingrédient canonique
-- **THEN** elle a le statut « autre »
+#### Scenario: Unrecognized line
+- **WHEN** a line is not linked to any canonical ingredient
+- **THEN** it has the status "other"
 
-### Requirement: Résumé de disponibilité
-Le détail SHALL afficher le nombre d'ingrédients non basiques que l'utilisateur possède sur le nombre total d'ingrédients non basiques reconnus de la recette.
+### Requirement: Availability summary
+The details SHALL show how many of the recipe's recognized non-basic ingredients the user has, out of the total number of recognized non-basic ingredients.
 
-#### Scenario: Résumé
-- **WHEN** une recette compte 5 ingrédients non basiques reconnus dont l'utilisateur en possède 4
-- **THEN** le détail affiche « 4 sur 5 dans votre cuisine »
+#### Scenario: Summary
+- **WHEN** a recipe has 5 recognized non-basic ingredients and the user has 4 of them
+- **THEN** the details show "4 of 5 in your kitchen"

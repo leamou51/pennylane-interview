@@ -2,73 +2,73 @@
 
 ## Purpose
 
-Fournit le vocabulaire d'ingrédients canoniques auquel sont rattachées les recettes et parmi lequel l'utilisateur choisit ses ingrédients, ainsi que la recherche par nom dans ce vocabulaire.
+Provides the canonical ingredient vocabulary that recipes are linked to and that users pick their ingredients from, along with name search over that vocabulary.
 
 ## ADDED Requirements
 
-### Requirement: Vocabulaire d'ingrédients canoniques
-Le système SHALL disposer d'un vocabulaire d'ingrédients canoniques, défini dans un fichier versionné. Chaque ingrédient a un nom unique en minuscules, une liste d'aliases (variantes d'écriture ou ingrédients substituables fusionnés) et un indicateur « basique du placard ».
+### Requirement: Canonical ingredient vocabulary
+The system SHALL have a canonical ingredient vocabulary defined in a versioned file. Each ingredient has a unique lowercase name, a list of aliases (spelling variants or merged substitutable ingredients) and a "pantry basic" flag.
 
-#### Scenario: Chargement du vocabulaire
-- **WHEN** le vocabulaire versionné est chargé en base
-- **THEN** chaque entrée du fichier existe une seule fois en base, avec son nom et son indicateur « basique du placard »
+#### Scenario: Loading the vocabulary
+- **WHEN** the versioned vocabulary is loaded into the database
+- **THEN** each entry of the file exists exactly once in the database, with its name and its pantry basic flag
 
-#### Scenario: Rechargement idempotent
-- **WHEN** le vocabulaire est chargé une seconde fois sans modification du fichier
-- **THEN** aucun ingrédient n'est dupliqué et les identifiants existants sont conservés
+#### Scenario: Idempotent reload
+- **WHEN** the vocabulary is loaded a second time without any change to the file
+- **THEN** no ingredient is duplicated and existing identifiers are kept
 
-### Requirement: Basiques du placard
-Le vocabulaire SHALL marquer comme « basiques du placard » le sel, le poivre, les épices et herbes séchées, l'huile d'olive, l'huile végétale et l'huile de colza, le beurre, la farine tout usage, le sucre blanc, le sucre roux et l'eau.
+### Requirement: Pantry basics
+The vocabulary SHALL flag as pantry basics: salt, pepper, dried spices and herbs, olive oil, vegetable oil and canola oil, butter, all-purpose flour, white sugar, brown sugar and water.
 
-#### Scenario: Épice séchée
-- **WHEN** on consulte l'ingrédient « dried basil »
-- **THEN** il est marqué comme basique du placard
+#### Scenario: Dried spice
+- **WHEN** the ingredient "dried basil" is looked up
+- **THEN** it is flagged as a pantry basic
 
-#### Scenario: Herbe fraîche
-- **WHEN** on consulte l'ingrédient « basil » (frais)
-- **THEN** il n'est pas marqué comme basique du placard
+#### Scenario: Fresh herb
+- **WHEN** the ingredient "basil" (fresh) is looked up
+- **THEN** it is not flagged as a pantry basic
 
-#### Scenario: Variante non basique
-- **WHEN** on consulte les ingrédients « sesame oil », « bread flour » ou « confectioners sugar »
-- **THEN** aucun d'eux n'est marqué comme basique du placard
+#### Scenario: Non-basic variant
+- **WHEN** the ingredients "sesame oil", "bread flour" or "confectioners sugar" are looked up
+- **THEN** none of them is flagged as a pantry basic
 
-### Requirement: Recherche d'ingrédients par nom
-Le système SHALL exposer une recherche d'ingrédients par nom qui renvoie au plus 10 ingrédients (identifiant et nom) dont le nom contient le texte saisi, sans tenir compte de la casse.
+### Requirement: Ingredient search by name
+The system SHALL expose an ingredient search by name that returns at most 10 ingredients (identifier and name) whose name contains the search text, case-insensitively.
 
-#### Scenario: Correspondance partielle
-- **WHEN** l'utilisateur recherche « chee »
-- **THEN** les résultats contiennent « cheddar cheese » et « cream cheese »
+#### Scenario: Partial match
+- **WHEN** the user searches for "chee"
+- **THEN** the results include "cheddar cheese" and "cream cheese"
 
-#### Scenario: Aucune correspondance
-- **WHEN** l'utilisateur recherche « durian »
-- **THEN** la recherche renvoie une liste vide, sans erreur
+#### Scenario: No match
+- **WHEN** the user searches for "durian"
+- **THEN** the search returns an empty list, without error
 
-#### Scenario: Saisie vide
-- **WHEN** la recherche est appelée avec un texte vide ou composé d'espaces
-- **THEN** elle renvoie une liste vide
+#### Scenario: Empty input
+- **WHEN** the search is called with empty or whitespace-only text
+- **THEN** it returns an empty list
 
-### Requirement: Recherche tolérante aux fautes de frappe
-À partir de 4 caractères saisis, la recherche SHALL aussi renvoyer les ingrédients dont une partie du nom est suffisamment proche du texte saisi (similarité par trigrammes), afin de tolérer une faute de frappe.
+### Requirement: Typo-tolerant search
+From 4 typed characters on, the search SHALL also return ingredients where part of the name is close enough to the search text (trigram similarity), so that a typo is tolerated.
 
-#### Scenario: Lettre en trop
-- **WHEN** l'utilisateur recherche « tomatoe »
-- **THEN** les résultats contiennent « tomato »
+#### Scenario: Extra letter
+- **WHEN** the user searches for "tomatoe"
+- **THEN** the results include "tomato"
 
-#### Scenario: Lettre manquante
-- **WHEN** l'utilisateur recherche « chedar »
-- **THEN** les résultats contiennent « cheddar cheese »
+#### Scenario: Missing letter
+- **WHEN** the user searches for "chedar"
+- **THEN** the results include "cheddar cheese"
 
-#### Scenario: Saisie courte
-- **WHEN** l'utilisateur recherche « to »
-- **THEN** seuls les ingrédients dont le nom contient « to » sont renvoyés
+#### Scenario: Short input
+- **WHEN** the user searches for "to"
+- **THEN** only ingredients whose name contains "to" are returned
 
-### Requirement: Classement des résultats de recherche
-Les résultats de recherche SHALL être classés d'abord par les noms qui commencent par le texte saisi, puis par proximité décroissante avec le texte saisi, puis par longueur de nom croissante.
+### Requirement: Search result ranking
+Search results SHALL be ranked first by names starting with the search text, then by decreasing closeness to the search text, then by increasing name length.
 
-#### Scenario: Préfixe en premier
-- **WHEN** l'utilisateur recherche « onion »
-- **THEN** « onion » apparaît avant « green onion » et « red onion »
+#### Scenario: Prefix first
+- **WHEN** the user searches for "onion"
+- **THEN** "onion" appears before "green onion" and "red onion"
 
-#### Scenario: Correspondance exacte avant approchée
-- **WHEN** l'utilisateur recherche « tomato »
-- **THEN** les ingrédients dont le nom contient « tomato » apparaissent avant tout résultat obtenu seulement par similarité
+#### Scenario: Exact match before approximate match
+- **WHEN** the user searches for "tomato"
+- **THEN** ingredients whose name contains "tomato" appear before any result found only by similarity

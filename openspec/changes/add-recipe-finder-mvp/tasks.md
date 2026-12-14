@@ -1,65 +1,65 @@
 # Tasks
 
-## 1. Mise en place du monorepo
+## 1. Monorepo setup
 
-- [ ] 1.1 Créer `backend/` en Rails 8 mode API avec PostgreSQL, RSpec (ou Minitest) et la configuration par `DATABASE_URL` ; vérifier que `bin/rails db:create` et la suite de tests vide passent
-- [ ] 1.2 Créer `frontend/` avec Vite, React, TypeScript et Mantine, et le proxy `/api` vers Rails ; vérifier que `npm run dev` affiche une page Mantine et qu'un appel `/api/health` du front atteint Rails
-- [ ] 1.3 Versionner le jeu de données `backend/db/data/recipes-en.json.gz` et documenter dans le README l'installation locale (prérequis, commandes de démarrage) ; vérifier que les commandes documentées fonctionnent sur un clone propre
+- [ ] 1.1 Create `backend/` as a Rails 8 API app with PostgreSQL, RSpec (or Minitest) and `DATABASE_URL` configuration; verify that `bin/rails db:create` and the empty test suite pass
+- [ ] 1.2 Create `frontend/` with Vite, React, TypeScript and Mantine, plus the `/api` proxy to Rails; verify that `npm run dev` shows a Mantine page and that an `/api/health` call from the front end reaches Rails
+- [ ] 1.3 Version the dataset `backend/db/data/recipes-en.json.gz` and document local setup in the README (prerequisites, start commands); verify that the documented commands work on a fresh clone
 
-## 2. Modèle de données
+## 2. Data model
 
-- [ ] 2.1 Écrire les migrations `ingredients` (nom unique, `pantry`, extension `pg_trgm`, index GIN trigram), `recipes` et `recipe_ingredients` (index sur `recipe_id` et `ingredient_id`) selon design D2 ; vérifier `bin/rails db:migrate` et le schéma généré
-- [ ] 2.2 Créer les modèles `Ingredient`, `Recipe`, `RecipeIngredient` avec associations et validations ; vérifier par des tests de modèle (unicité du nom, ordre des lignes par `position`)
+- [ ] 2.1 Write the migrations for `ingredients` (unique name, `pantry`, `pg_trgm` extension, GIN trigram index), `recipes` and `recipe_ingredients` (indexes on `recipe_id` and `ingredient_id`) per design D2; verify `bin/rails db:migrate` and the generated schema
+- [ ] 2.2 Create the `Ingredient`, `Recipe` and `RecipeIngredient` models with associations and validations; verify with model tests (name uniqueness, lines ordered by `position`)
 
-## 3. Vocabulaire d'ingrédients
+## 3. Ingredient vocabulary
 
-- [ ] 3.1 Implémenter le nettoyage heuristique des lignes brutes (design D3) ; vérifier par des tests unitaires sur une table d'exemples réels (yeast, cheddar, tomatoes, chicken breast, red pepper flakes, « dried basil » conservé)
-- [ ] 3.2 Implémenter la tâche `ingredients:candidates` qui produit un CSV des noms nettoyés triés par fréquence avec exemples ; vérifier que le CSV est généré et que le top 500 couvre environ 85 % des lignes
-- [ ] 3.3 Curer `backend/db/data/ingredients.yml` (~500 entrées, aliases, basiques du placard) selon les règles de design D3 et la spec `ingredient-catalog` ; vérifier par un test que les basiques attendus sont marqués et que « basil », « sesame oil », « bread flour » ne le sont pas
-- [ ] 3.4 Documenter dans le README la démarche du vocabulaire (nettoyage, curation, règle de fusion, usage de l'IA et validation) ; vérifier que la section décrit les commandes réellement utilisées
+- [ ] 3.1 Implement heuristic cleaning of raw lines (design D3); verify with unit tests over a table of real examples (yeast, cheddar, tomatoes, chicken breast, red pepper flakes, "dried basil" kept)
+- [ ] 3.2 Implement the `ingredients:candidates` task that outputs a CSV of cleaned names sorted by frequency with examples; verify that the CSV is generated and that the top 500 cover about 85% of lines
+- [ ] 3.3 Curate `backend/db/data/ingredients.yml` (~500 entries, aliases, pantry basics) following the rules in design D3 and the `ingredient-catalog` spec; verify with a test that the expected basics are flagged and that "basil", "sesame oil" and "bread flour" are not
+- [ ] 3.4 Document the vocabulary approach in the README (cleaning, curation, merge rule, AI use and validation); verify that the section describes the commands actually used
 
-## 4. Import des recettes
+## 4. Recipe import
 
-- [ ] 4.1 Implémenter le rattachement d'une ligne brute au plus long nom ou alias du vocabulaire (design D4) ; vérifier par des tests unitaires les scénarios de la spec `recipe-catalog` (garlic, cream cheese vs cheese, alias yeast, pluriel tomatoes, ligne non reconnue, « eggplant » non rattaché à « egg »)
-- [ ] 4.2 Implémenter la tâche idempotente `recipes:import` (chargement du vocabulaire par upsert, import des recettes et lignes, temps total) ; vérifier par un test qu'un double import ne crée pas de doublon et que « Golden Sweet Cornbread » a un temps total de 35 et 8 lignes ordonnées
-- [ ] 4.3 Ajouter le rapport de couverture en fin d'import ; lancer l'import complet, vérifier que le taux de rattachement est affiché et, s'il est trop bas, enrichir le vocabulaire (retour à 3.3)
+- [ ] 4.1 Implement linking a raw line to the longest vocabulary name or alias (design D4); verify with unit tests the `recipe-catalog` spec scenarios (garlic, cream cheese vs cheese, yeast alias, plural tomatoes, unrecognized line, "eggplant" not linked to "egg")
+- [ ] 4.2 Implement the idempotent `recipes:import` task (vocabulary upsert, recipe and line import, total time); verify with a test that running the import twice creates no duplicates and that "Golden Sweet Cornbread" has a total time of 35 and 8 ordered lines
+- [ ] 4.3 Add the coverage report at the end of the import; run the full import, verify that the link rate is printed and, if it is too low, enrich the vocabulary (back to 3.3)
 
-## 5. Recherche d'ingrédients
+## 5. Ingredient search
 
-- [ ] 5.1 Implémenter `GET /api/ingredients?q=` avec `ILIKE`, `word_similarity` (seuil 0.5, à partir de 4 caractères) et le classement de design D6 ; vérifier par des tests de requête les scénarios de la spec `ingredient-catalog` (chee, durian, saisie vide, tomatoe, chedar, to, onion en premier)
-- [ ] 5.2 Valider le seuil sur le vocabulaire réel avec une vingtaine de fautes de frappe courantes et ajuster si besoin ; vérifier que les tests de 5.1 passent toujours et consigner le seuil retenu dans design.md
+- [ ] 5.1 Implement `GET /api/ingredients?q=` with `ILIKE`, `word_similarity` (threshold 0.5, from 4 characters) and the ranking from design D6; verify with request tests the `ingredient-catalog` spec scenarios (chee, durian, empty input, tomatoe, chedar, to, onion first)
+- [ ] 5.2 Validate the threshold on the real vocabulary with about twenty common typos and adjust if needed; verify that the 5.1 tests still pass and record the chosen threshold in design.md
 
-## 6. Suggestions de recettes
+## 6. Recipe suggestions
 
-- [ ] 6.1 Implémenter la requête de suggestions (design D5) : manquants, basiques du placard, lignes non rattachées ignorées, au moins un ingrédient partagé, au plus 2 manquants, classement, pagination par 20, compteurs ; vérifier par des tests sur un jeu de données réduit chaque scénario de la spec `recipe-suggestions`
-- [ ] 6.2 Exposer `GET /api/recipes` avec les noms des ingrédients manquants par recette ; vérifier par un test de requête la forme de la réponse (recipes, counts, total, page) et le cas sans ingrédient
+- [ ] 6.1 Implement the suggestions query (design D5): missing ingredients, pantry basics, unlinked lines ignored, at least one shared ingredient, at most 2 missing, ranking, pages of 20, counts; verify with tests on a small dataset every scenario of the `recipe-suggestions` spec
+- [ ] 6.2 Expose `GET /api/recipes` with the names of each recipe's missing ingredients; verify with a request test the response shape (recipes, counts, total, page) and the no-ingredient case
 
-## 7. Détail d'une recette
+## 7. Recipe details
 
-- [ ] 7.1 Implémenter `GET /api/recipes/:id` avec le statut de chaque ligne (have, missing, pantry, other) et le résumé de disponibilité ; vérifier par des tests de requête les scénarios de la spec `recipe-details`, dont le 404
+- [ ] 7.1 Implement `GET /api/recipes/:id` with each line's status (have, missing, pantry, other) and the availability summary; verify with request tests the `recipe-details` spec scenarios, including the 404
 
-## 8. Interface : sélection des ingrédients
+## 8. Interface: ingredient selection
 
-- [ ] 8.1 Construire le panneau « Mes ingrédients » : autocomplete branché sur l'API avec délai de frappe, pastilles retirables, « tout effacer », message « aucun ingrédient ne correspond » ; vérifier par des tests de composant (ou manuellement) les scénarios de la spec `ingredient-selection`
-- [ ] 8.2 Ajouter l'ajout rapide (liste fixe) et l'interrupteur des basiques du placard, activé par défaut et non mémorisé ; vérifier qu'un ingrédient ajouté disparaît de l'ajout rapide et qu'un rechargement réactive l'interrupteur
-- [ ] 8.3 Afficher l'état de première visite (aucun ingrédient) ; vérifier qu'aucune recette n'est demandée tant que la liste est vide
+- [ ] 8.1 Build the "My ingredients" panel: API-backed debounced autocomplete, removable pills, "clear all", "no ingredient matches" message; verify with component tests (or manually) the `ingredient-selection` spec scenarios
+- [ ] 8.2 Add quick add (fixed list) and the pantry basics switch, on by default and not persisted; verify that an added ingredient disappears from quick add and that a reload turns the switch back on
+- [ ] 8.3 Show the first-visit state (no ingredients); verify that no recipe request is sent while the list is empty
 
-## 9. Interface : suggestions et détail
+## 9. Interface: suggestions and details
 
-- [ ] 9.1 Afficher les suggestions en sections titrées par nombre de manquants avec compteurs, cartes (image avec visuel de remplacement, titre, note, temps, catégorie, « Missing: … » ou « prête à cuisiner ») et « Voir plus » ; vérifier manuellement avec « egg, milk, cheddar cheese, bacon, onion » que l'ordre et les compteurs correspondent à l'API
-- [ ] 9.2 Afficher l'état « aucune recette » ; vérifier avec une liste d'ingrédients improbable
-- [ ] 9.3 Afficher le détail en modale (plein écran sur mobile) avec les statuts de lignes et le résumé ; vérifier que la fermeture conserve la liste et la position des résultats
-- [ ] 9.4 Vérifier l'affichage à largeur mobile (390 px) et bureau sur les trois écrans
+- [ ] 9.1 Show suggestions in sections titled by number of missing ingredients with counts, cards (image with placeholder, title, rating, time, category, "Missing: …" or "ready to cook") and "Show more"; verify manually with "egg, milk, cheddar cheese, bacon, onion" that order and counts match the API
+- [ ] 9.2 Show the "no recipe" state; verify with an unlikely ingredient list
+- [ ] 9.3 Show details in a modal (full screen on mobile) with line statuses and the summary; verify that closing it keeps the list and the scroll position of the results
+- [ ] 9.4 Check the layout at mobile width (390 px) and on desktop for the three screens
 
-## 10. README et livrables
+## 10. README and deliverables
 
-- [ ] 10.1 Rédiger dans le README les 3 user stories, les choix techniques et leurs alternatives (renvoi à design.md), les limites assumées (lignes non reconnues, une ligne = un ingrédient, inversions de lettres, aliases non recherchés) et l'usage des outils d'IA ; vérifier que chaque décision de design.md y est résumée
+- [ ] 10.1 Write in the README the 3 user stories, the technical choices and their alternatives (linking to design.md), the accepted limitations (unrecognized lines, one line = one ingredient, letter swaps, aliases not searched) and the use of AI tools; verify that every design.md decision is summarized there
 
-## 11. Déploiement
+## 11. Deployment
 
-- [ ] 11.1 Choisir l'hébergeur et le fournisseur PostgreSQL ; écrire le Dockerfile multi-étapes (build du front copié dans `backend/public`, route de repli vers `index.html`) ; vérifier que l'image se construit et sert le front et l'API en local
-- [ ] 11.2 Déployer, exécuter les migrations puis `recipes:import` sur la base distante ; vérifier le parcours complet sur l'URL publique (ajout d'ingrédients, suggestions, détail) et ajouter l'URL au README
+- [ ] 11.1 Choose the hosting provider and the PostgreSQL provider; write the multi-stage Dockerfile (front-end build copied into `backend/public`, fallback route to `index.html`); verify that the image builds and serves the front end and the API locally
+- [ ] 11.2 Deploy, run the migrations then `recipes:import` on the remote database; verify the full flow on the public URL (adding ingredients, suggestions, details) and add the URL to the README
 
 ## Workflow follow-up
 
-- Archiver le change une fois l'application livrée et relue.
+- Archive the change once the application is delivered and reviewed.

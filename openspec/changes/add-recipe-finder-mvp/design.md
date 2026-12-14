@@ -2,34 +2,34 @@
 
 ## Context
 
-Dépôt vide (README et configuration OpenSpec seulement). Voir `proposal.md` pour la motivation et le périmètre, et les specs pour les comportements attendus.
+Empty repository (README and OpenSpec configuration only). See `proposal.md` for motivation and scope, and the specs for expected behavior.
 
-Constats sur le jeu de données (`recipes-en.json`, 10 013 recettes) qui orientent la conception :
+Findings on the dataset (`recipes-en.json`, 10,013 recipes) that shape the design:
 
-- Champs : `title`, `prep_time`, `cook_time`, `ingredients` (lignes en texte libre), `ratings`, `category`, `author`, `image`. `cuisine` est toujours vide (ignoré). 303 recettes ont un temps total de 0.
-- 96 417 lignes d'ingrédients, 33 230 distinctes. Après un nettoyage heuristique (quantités, unités, parenthèses, descripteurs), il reste ~6 330 noms distincts ; les 500 plus fréquents couvrent ~85 % des lignes, les 1 000 plus fréquents ~91 %.
-- Les images sont des URL externes (meredithcorp) dont la disponibilité n'est pas garantie.
+- Fields: `title`, `prep_time`, `cook_time`, `ingredients` (free-text lines), `ratings`, `category`, `author`, `image`. `cuisine` is always empty (ignored). 303 recipes have a total time of 0.
+- 96,417 ingredient lines, 33,230 distinct. After heuristic cleaning (quantities, units, parentheses, descriptors), ~6,330 distinct names remain; the 500 most frequent cover ~85% of lines, the 1,000 most frequent ~91%.
+- Images are external URLs (meredithcorp) whose availability is not guaranteed.
 
-Contraintes de l'exercice : Rails + PostgreSQL obligatoires, UX soignée, pas d'effort excessif de style, pas de sur-ingénierie, pas de fonctionnalité hors sujet.
+Assignment constraints: Rails + PostgreSQL required, well-thought UX, no excessive styling effort, no over-engineering, no feature outside the problem statement.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Rendre comparables les ingrédients de l'utilisateur et ceux des recettes, grâce à un vocabulaire canonique.
-- Calculer les suggestions en une seule requête SQL, sans cache ni moteur de recherche externe.
-- Une API sans état : le front envoie à chaque appel la liste d'ingrédients et l'état de l'interrupteur des basiques.
-- Des choix simples à expliquer en debrief.
+- Make the user's ingredients comparable with recipe ingredients through a canonical vocabulary.
+- Compute suggestions in a single SQL query, with no cache or external search engine.
+- A stateless API: the front end sends the ingredient list and the pantry basics switch state on every call.
+- Choices that are simple to explain in the debrief.
 
 **Non-Goals:**
-- Comptes utilisateurs et persistance côté serveur.
-- Hiérarchie d'ingrédients (« cheese » générique satisfait par « parmesan »).
-- Prise en compte des quantités.
-- Rattachement d'une ligne à plusieurs ingrédients.
-- Optimisation de performance au-delà de l'indexation de base (10 000 recettes).
+- User accounts and server-side persistence.
+- Ingredient hierarchy (a generic "cheese" satisfied by "parmesan").
+- Quantities.
+- Linking one line to several ingredients.
+- Performance tuning beyond basic indexing (10,000 recipes).
 
 ## Decisions
 
-### D1. Architecture : monorepo, API Rails + SPA React
+### D1. Architecture: monorepo, Rails API + React SPA
 
 ```
 pennylane-interview/
@@ -37,11 +37,11 @@ pennylane-interview/
   frontend/   Vite + React + TypeScript + Mantine
 ```
 
-Le front appelle l'API en chemins relatifs (`/api/...`). En développement, Vite redirige `/api` vers Rails. En production, Rails sert aussi le build du front (`public/`) avec une route de repli vers `index.html` : une seule URL, pas de CORS. La configuration passe par des variables d'environnement (`DATABASE_URL`).
+The front end calls the API with relative paths (`/api/...`). In development, Vite proxies `/api` to Rails. In production, Rails also serves the front-end build (`public/`) with a fallback route to `index.html`: a single URL, no CORS. Configuration goes through environment variables (`DATABASE_URL`).
 
-*Alternatives :* vues Rails rendues côté serveur (plus simple, mais choix d'une SPA React + Mantine pour l'UX de l'autocomplete et des listes) ; front et API déployés séparément (CORS et deux déploiements à gérer, sans bénéfice ici). Les appels relatifs gardent les deux options ouvertes jusqu'au déploiement.
+*Alternatives:* server-rendered Rails views (simpler, but a React + Mantine SPA was chosen for the autocomplete and list UX); front end and API deployed separately (CORS and two deployments to manage, with no benefit here). Relative calls keep both options open until deployment.
 
-### D2. Modèle de données
+### D2. Data model
 
 ```
 recipes                    recipe_ingredients                ingredients
@@ -57,16 +57,16 @@ author
 image_url
 ```
 
-- `recipe_ingredients` contient une ligne par ligne brute : elle sert à l'affichage du détail (`raw_text` ordonné par `position`) et au calcul (`ingredient_id`).
-- `total_time` est stocké (somme à l'import) pour simplifier un futur filtre ou tri par temps ; 0 signifie inconnu.
-- Pas de colonne de popularité sur `ingredients` (de type `recipes_count`) : elle dénormaliserait une donnée qu'il faudrait maintenir à chaque ajout ou suppression de recette et ferait dépendre les ingrédients des recettes. Le classement de l'autocomplete repose sur la pertinence textuelle (D6) et l'ajout rapide sur une liste fixe côté front.
-- Les aliases ne sont pas stockés en base : ils ne servent qu'à l'import.
+- `recipe_ingredients` holds one row per raw line: it serves both the details view (`raw_text` ordered by `position`) and the computation (`ingredient_id`).
+- `total_time` is stored (summed at import) to simplify a future time filter or sort; 0 means unknown.
+- No popularity column on `ingredients` (such as `recipes_count`): it would denormalize data that must be maintained whenever recipes are added or removed, and would make ingredients depend on recipes. Autocomplete ranking relies on text relevance (D6) and quick add on a fixed front-end list.
+- Aliases are not stored in the database: they are only used during import.
 
-*Alternatives :* lignes brutes en `text[]` sur `recipes` + table de liaison distincte (deux sources pour la même information) ; table de liaison ligne ↔ ingrédients plusieurs-à-plusieurs (gère « salt and pepper », mais le cas est presque toujours fait de basiques ou d'alternatives « A or B » ; complexité non justifiée).
+*Alternatives:* raw lines as `text[]` on `recipes` plus a separate join table (two sources for the same information); a many-to-many line-to-ingredients join table (handles "salt and pepper", but such lines are almost always basics or "A or B" alternatives; the added complexity is not justified).
 
-### D3. Vocabulaire canonique : fichier YAML versionné
+### D3. Canonical vocabulary: versioned YAML file
 
-`backend/db/data/ingredients.yml` :
+`backend/db/data/ingredients.yml`:
 
 ```yaml
 - name: yeast
@@ -79,25 +79,25 @@ image_url
 - name: basil
 ```
 
-Il est amorcé une seule fois par une tâche `ingredients:candidates` qui nettoie chaque ligne brute (minuscules ; retrait de ®/™, des parenthèses, de ce qui suit la première virgule après retrait des descripteurs, de ce qui suit « or » / « for », des quantités, des unités et descripteurs d'une liste fermée, des mots vides ; mise au singulier) puis produit un CSV des noms triés par fréquence avec des exemples. Le haut de la liste (~500 entrées) est relu à la main, avec l'aide d'un outil d'IA, puis versionné. Le fichier fait ensuite foi.
+It is bootstrapped once by an `ingredients:candidates` task that cleans each raw line (lowercase; strip ®/™, parentheses, everything after the first comma once descriptors are removed, everything after "or" / "for", quantities, units and descriptors from a closed list, stop words; singularize) and then outputs a CSV of names sorted by frequency with examples. The top of the list (~500 entries) is reviewed by hand, with help from an AI tool, then versioned. From then on the file is the source of truth.
 
-Règles de curation (modèle « plat fusionné ») :
-- Variantes d'écriture et ingrédients qu'un cuisinier amateur substitue sans réfléchir : fusionnés par alias (oignon blanc/jaune/doux → « onion » ; broth/stock ; tomato/roma tomato).
-- Ingrédients différents qui partagent un mot : entrées distinctes (« cream cheese » ≠ « cheese », « onion powder » ≠ « onion », « rice vinegar » ≠ « rice »).
-- « dried X » distinct de « X » : « dried » et « fresh » ne sont pas retirés par le nettoyage, car ils séparent épice séchée (basique) et herbe fraîche.
-- Basiques : voir la spec `ingredient-catalog`.
+Curation rules ("flat, merged" model):
+- Spelling variants and ingredients a home cook would swap without thinking: merged through aliases (white/yellow/sweet onion → "onion"; broth/stock; tomato/roma tomato).
+- Different ingredients sharing a word: separate entries ("cream cheese" ≠ "cheese", "onion powder" ≠ "onion", "rice vinegar" ≠ "rice").
+- "dried X" distinct from "X": cleaning does not strip "dried" and "fresh", because they separate a dried spice (basic) from a fresh herb.
+- Pantry basics: see the `ingredient-catalog` spec.
 
-*Alternatives :* `ILIKE` sur le texte brut au moment de la requête (« egg » trouve « eggplant », pas de calcul de manquants ni d'autocomplete propre) ; vocabulaire recalculé à chaque import (instable, non relisible) ; extraction par LLM (opaque, ne dispense pas de la relecture) ; hiérarchie avec `parent_id` (règle asymétrique et SQL plus complexe pour un gain faible).
+*Alternatives:* `ILIKE` on raw text at query time ("egg" matches "eggplant", no missing-ingredient computation or clean autocomplete); vocabulary recomputed on every import (unstable, not reviewable); LLM extraction (opaque, still requires review); hierarchy with `parent_id` (asymmetric rule and more complex SQL for little gain).
 
-### D4. Rattachement des lignes : plus long terme sur la ligne brute
+### D4. Linking lines: longest term on the raw line
 
-À l'import, chaque ligne brute est normalisée (minuscules, ponctuation retirée, mots au singulier) puis comparée à l'ensemble des noms et aliases normalisés du vocabulaire ; on retient le plus long terme présent comme suite de mots entiers. On travaille sur la ligne brute, pas sur la version nettoyée de D3 : le vocabulaire sert de filtre, ce qui est plus robuste que d'accumuler des expressions régulières.
+At import, each raw line is normalized (lowercase, punctuation removed, words singularized) and compared with the set of normalized vocabulary names and aliases; the longest term present as a sequence of whole words wins. Matching runs on the raw line, not on the cleaned version from D3: the vocabulary acts as the filter, which is more robust than piling up regular expressions.
 
-L'import est une tâche explicite (`recipes:import`), idempotente : vocabulaire chargé par upsert sur `name`, puis recettes et lignes recréées dans une transaction. Elle affiche le rapport de couverture (spec `recipe-catalog`).
+The import is an explicit, idempotent task (`recipes:import`): vocabulary loaded by upsert on `name`, then recipes and lines recreated in a transaction. It prints the coverage report (`recipe-catalog` spec).
 
-*Alternatives :* correspondance par sous-chaîne simple (« egg » trouverait « eggplant ») ; import dans `db:seed` (mélange données de démo et import ; tâche dédiée plus explicite).
+*Alternatives:* plain substring matching ("egg" would match "eggplant"); import inside `db:seed` (mixes demo data and import; a dedicated task is more explicit).
 
-### D5. Calcul des suggestions en une requête
+### D5. Suggestions computed in one query
 
 ```sql
 WITH scored AS (
@@ -111,7 +111,7 @@ WITH scored AS (
          ) AS shared_count
   FROM recipes r
   JOIN recipe_ingredients ri ON ri.recipe_id = r.id
-  JOIN ingredients i         ON i.id = ri.ingredient_id   -- lignes non rattachées exclues
+  JOIN ingredients i         ON i.id = ri.ingredient_id   -- unlinked lines excluded
   GROUP BY r.id
 )
 SELECT ... FROM scored JOIN recipes r USING (id)
@@ -120,11 +120,11 @@ ORDER BY missing_count, r.rating DESC, r.id
 LIMIT 20 OFFSET :offset;
 ```
 
-Les compteurs par nombre de manquants proviennent du même CTE (`GROUP BY missing_count`). Les noms des ingrédients manquants des recettes de la page sont récupérés par une seconde requête sur les seuls identifiants de la page. `r.id` en dernier critère rend la pagination déterministe.
+Per-missing-count totals come from the same CTE (`GROUP BY missing_count`). The names of the missing ingredients for the recipes on the page come from a second query restricted to that page's identifiers. `r.id` as the last sort key makes pagination deterministic.
 
-*Alternatives :* réponse groupée par nombre de manquants avec pagination par groupe (plusieurs requêtes ou fonctions de fenêtrage pour un rendu identique) ; colonne `missing_count` précalculée (impossible, elle dépend de l'utilisateur).
+*Alternatives:* a response grouped by number of missing ingredients with per-group pagination (several queries or window functions for the same rendering); a precomputed `missing_count` column (impossible, it depends on the user).
 
-### D6. Recherche d'ingrédients : `ILIKE` + `word_similarity`
+### D6. Ingredient search: `ILIKE` + `word_similarity`
 
 ```sql
 SELECT id, name FROM ingredients
@@ -134,46 +134,46 @@ ORDER BY (name ILIKE :q || '%') DESC, :q <<-> name, length(name)
 LIMIT 10;
 ```
 
-`word_similarity` compare la saisie à la portion la plus proche du nom (adapté à une saisie courte face à des noms de plusieurs mots), contrairement à `similarity` qui pénalise les noms longs. Seuil `pg_trgm.word_similarity_threshold = 0.5` (fixé au niveau de la base ou par `SET LOCAL`). L'index GIN trigram sert `ILIKE '%…%'` et `<%`. Un essai sur un échantillon donne : « tomatoe » → tomato (0.75), « chedar » → cheddar cheese (0.71, autres fromages à 0.43), « mozarela » → mozzarella cheese (0.55) ; « to » remonterait « potato » (0.33), d'où le seuil de 4 caractères.
+`word_similarity` compares the input with the closest portion of the name (suited to short input against multi-word names), unlike `similarity`, which penalizes long names. Threshold `pg_trgm.word_similarity_threshold = 0.5` (set at the database level or with `SET LOCAL`). The GIN trigram index serves both `ILIKE '%…%'` and `<%`. A trial on a sample gives: "tomatoe" → tomato (0.75), "chedar" → cheddar cheese (0.71, other cheeses at 0.43), "mozarela" → mozzarella cheese (0.55); "to" would surface "potato" (0.33), hence the 4-character minimum.
 
-*Alternatives :* `ILIKE` seul (une faute de frappe donne une liste vide) ; `similarity` / `%` (pénalise les noms de plusieurs mots) ; distance de Levenshtein (`fuzzystrmatch`, non indexable).
+*Alternatives:* `ILIKE` alone (a typo yields an empty list); `similarity` / `%` (penalizes multi-word names); Levenshtein distance (`fuzzystrmatch`, not indexable).
 
 ### D7. API
 
-| Endpoint | Paramètres | Réponse |
+| Endpoint | Parameters | Response |
 |---|---|---|
 | `GET /api/ingredients` | `q` | `[{id, name}]` (10 max) |
-| `GET /api/recipes` | `ingredient_ids[]`, `pantry` (défaut `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, category, missing_count, missing: [names]}], counts: {"0": n, "1": n, "2": n}, total, page}` |
-| `GET /api/recipes/:id` | `ingredient_ids[]`, `pantry` | recette + `ingredients: [{text, status: have|missing|pantry|other}]` + `have_count`, `known_count` ; 404 si introuvable |
+| `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, category, missing_count, missing: [names]}], counts: {"0": n, "1": n, "2": n}, total, page}` |
+| `GET /api/recipes/:id` | `ingredient_ids[]`, `pantry` | recipe + `ingredients: [{text, status: have|missing|pantry|other}]` + `have_count`, `known_count`; 404 if not found |
 
-Sérialisation JSON simple dans les contrôleurs (ou objets dédiés), sans bibliothèque supplémentaire.
+Plain JSON serialization in controllers (or dedicated objects), with no additional library.
 
-### D8. Front-end
+### D8. Front end
 
-Une seule page : colonne « Mes ingrédients » (autocomplete Mantine, pastilles retirables, ajout rapide, interrupteur des basiques) et liste de résultats en sections titrées par nombre de manquants, avec « Voir plus ». Le détail s'ouvre en modale (plein écran sur mobile) pour conserver l'état des résultats. État dans des hooks React ; recherche d'ingrédients avec un délai de frappe (debounce) ; recalcul des suggestions à chaque modification de la liste ou de l'interrupteur. Image de remplacement si le chargement échoue. Mise en page responsive via les composants Mantine, sans thème personnalisé au-delà de la couleur principale.
+A single page: a "My ingredients" column (Mantine autocomplete, removable pills, quick add, pantry basics switch) and a results list in sections titled by number of missing ingredients, with "Show more". Details open in a modal (full screen on mobile) to keep the results state. State lives in React hooks; ingredient search is debounced; suggestions are recomputed whenever the list or the switch changes. A placeholder image is shown when loading fails. Responsive layout through Mantine components, with no custom theme beyond the primary color.
 
-*Alternatives :* routeur avec page de détail dédiée (utile pour partager un lien, non demandé) ; bibliothèque de gestion d'état ou de cache de requêtes (inutile à cette échelle).
+*Alternatives:* a router with a dedicated details page (useful for sharing a link, not required); a state management or request caching library (unnecessary at this scale).
 
-### D9. Déploiement en dernière étape
+### D9. Deployment as the last step
 
-Le déploiement est réalisé en fin de projet. Les choix D1 (appels relatifs, configuration par variables d'environnement) et D4 (import explicite et idempotent) le gardent possible sur n'importe quel hébergeur : image Docker multi-étapes (build du front copié dans `backend/public`), migrations au démarrage de la release, import lancé une fois à la main.
+Deployment happens at the end of the project. Choices D1 (relative calls, configuration through environment variables) and D4 (explicit, idempotent import) keep it possible on any host: multi-stage Docker image (front-end build copied into `backend/public`), migrations at release, import run once by hand.
 
 ## Risks / Trade-offs
 
-- [Lignes non rattachées ignorées : une recette peut être « prête » alors qu'elle demande un produit absent du vocabulaire] → ces lignes sont affichées « autre » dans le détail ; le rapport de couverture guide l'enrichissement du vocabulaire.
-- [Une ligne « A and B » n'est rattachée qu'à un seul ingrédient] → cas surtout composé de basiques (« salt and pepper ») ou d'alternatives (« butter or margarine »), sans effet sur les manquants ; limite documentée.
-- [Fusion d'ingrédients substituables : moins de précision] → choix assumé en faveur du « que puis-je cuisiner ce soir » ; règle de curation explicite et documentée.
-- [Recherche approchée : les inversions de lettres (« onoin ») sont mal tolérées, les aliases ne sont pas recherchés] → limites documentées dans le README.
-- [Seuil de similarité réglé sur un échantillon] → à valider sur le vocabulaire réel avec une série de fautes de frappe courantes avant de le figer.
-- [Index trigram probablement non utilisé par le planificateur sur ~500 lignes] → assumé : il reflète l'intention et tient si le vocabulaire grossit.
-- [Images externes indisponibles] → visuel de remplacement ; vérifier tôt un échantillon d'URL.
-- [Déploiement en fin de projet : risque de découvrir tard des problèmes de build ou d'import distant] → garder une marge de temps ; une vidéo de démo est acceptée en dernier recours.
+- [Unlinked lines are ignored: a recipe can be "ready" while requiring a product missing from the vocabulary] → these lines are shown as "other" in the details; the coverage report guides vocabulary enrichment.
+- [An "A and B" line is linked to a single ingredient] → mostly basics ("salt and pepper") or alternatives ("butter or margarine"), with no effect on missing counts; documented limitation.
+- [Merging substitutable ingredients: less precision] → deliberate choice in favor of "what can I cook tonight"; explicit, documented curation rule.
+- [Approximate search: letter swaps ("onoin") are poorly tolerated, aliases are not searched] → limitations documented in the README.
+- [Similarity threshold tuned on a sample] → validate against the real vocabulary with a set of common typos before settling on it.
+- [Trigram index probably unused by the planner on ~500 rows] → accepted: it reflects intent and holds if the vocabulary grows.
+- [External images unavailable] → placeholder visual; check a sample of URLs early.
+- [Deployment at the end: build or remote import problems discovered late] → keep a time buffer; a demo video is accepted as a last resort.
 
 ## Migration Plan
 
-Pas de migration de données existantes. Mise en place : migrations Rails, puis `rails recipes:import` (charge le vocabulaire et les recettes). Retour arrière : réimport complet, l'import étant idempotent.
+No existing data to migrate. Setup: Rails migrations, then `rails recipes:import` (loads the vocabulary and the recipes). Rollback: full reimport, since the import is idempotent.
 
 ## Open Questions
 
-- Hébergeur et fournisseur PostgreSQL (configuration seulement, choisis au moment du déploiement).
-- Valeur finale du seuil de similarité (0.5 par défaut, à confirmer sur le vocabulaire réel).
+- Hosting provider and PostgreSQL provider (configuration only, chosen at deployment time).
+- Final similarity threshold value (0.5 by default, to be confirmed on the real vocabulary).
