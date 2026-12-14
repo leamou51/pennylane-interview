@@ -1,0 +1,27 @@
+# PostgreSQL.
+#
+# Connection settings come from DATABASE_URL when it is set, for example
+#   DATABASE_URL=postgres://user:password@localhost:5432/recipe_finder_development
+# Rails merges it over the values below. Without it, the local socket and the
+# current system user are used.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: recipe_finder_development
+
+# The test suite reuses the server from DATABASE_URL but always runs on its own
+# database, so that running the tests never wipes the development data.
+test:
+  <<: *default
+  database: recipe_finder_test
+<% if ENV["DATABASE_URL"].present? %>
+  url: <%= URI.parse(ENV["DATABASE_URL"]).tap { |uri| uri.path = "/recipe_finder_test" }.to_s %>
+<% end %>
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
