@@ -2,7 +2,7 @@ class RecipeSuggestions
   PER_PAGE = 20
   MAX_MISSING = 2
 
-  Result = Data.define(:recipes, :counts, :page) do
+  Result = Data.define(:recipes, :counts, :missing_names, :page) do
     def total
       counts.values.sum
     end
@@ -48,16 +48,37 @@ class RecipeSuggestions
     GROUP BY missing_count
   SQL
 
+  MISSING_NAMES_SQL = <<~SQL
+    SELECT ri.recipe_id, i.name
+    FROM recipe_ingredients ri
+    JOIN ingredients i ON i.id = ri.ingredient_id
+    WHERE ri.recipe_id IN (:recipe_ids)
+      AND ri.ingredient_id NOT IN (:have)
+      AND NOT (i.pantry AND :pantry_on)
+    GROUP BY ri.recipe_id, i.name
+    ORDER BY ri.recipe_id, MIN(ri.position)
+  SQL
+
   def self.call(ingredient_ids:, pantry: true, page: 1)
     have = ingredient_ids.uniq
     empty_counts = (0..MAX_MISSING).index_with(0)
-    return Result.new(recipes: [], counts: empty_counts, page:) if have.empty?
+    return Result.new(recipes: [], counts: empty_counts, missing_names: {}, page:) if have.empty?
 
     binds = { have:, pantry_on: pantry, max_missing: MAX_MISSING }
     recipes = Recipe.find_by_sql([ PAGE_SQL, binds.merge(limit: PER_PAGE, offset: (page - 1) * PER_PAGE) ])
     counts = empty_counts.merge(
       ApplicationRecord.connection.select_rows(ApplicationRecord.sanitize_sql_array([ COUNTS_SQL, binds ])).to_h
     )
-    Result.new(recipes:, counts:, page:)
+    Result.new(recipes:, counts:, missing_names: missing_names(recipes, binds), page:)
   end
+
+  def self.missing_names(recipes, binds)
+    return {} if recipes.empty?
+
+    rows = ApplicationRecord.connection.select_rows(
+      ApplicationRecord.sanitize_sql_array([ MISSING_NAMES_SQL, binds.merge(recipe_ids: recipes.map(&:id)) ])
+    )
+    rows.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
+  end
+  private_class_method :missing_names
 end
