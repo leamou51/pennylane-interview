@@ -8,7 +8,7 @@ Findings on the dataset (`recipes-en.json`, 10,013 recipes) that shape the desig
 
 - Fields: `title`, `prep_time`, `cook_time`, `ingredients` (free-text lines), `ratings`, `category`, `author`, `image`. `cuisine` is always empty (ignored). 303 recipes have both `prep_time` and `cook_time` at 0 (time unknown); `cook_time` alone is 0 for 1,566 recipes (often no-cook dishes, a genuine zero).
 - `category` has 983 distinct values (248 used once, 65 recipes without one) of mixed nature: dish type ("Muffins"), cuisine ("Mexican Recipes"), main ingredient ("Chicken Breasts") or catch-all ("Everyday Cooking", 373 recipes).
-- 96,417 ingredient lines, 33,230 distinct. After heuristic cleaning (quantities, units, parentheses, descriptors), ~6,330 distinct names remain; the 500 most frequent cover ~85% of lines, the 1,000 most frequent ~91%.
+- 96,417 ingredient lines, 33,230 distinct. After heuristic cleaning (quantities, units, parentheses, descriptors), 6,879 distinct names remain; the 500 most frequent cover 82.8% of lines, the 1,000 most frequent 89.2% (measured with `ingredients:candidates`).
 - Images are external URLs (meredithcorp) whose availability is not guaranteed.
 
 Assignment constraints: Rails + PostgreSQL required, well-thought UX, no excessive styling effort, no over-engineering, no feature outside the problem statement.

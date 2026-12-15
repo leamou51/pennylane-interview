@@ -50,12 +50,12 @@ RSpec.describe IngredientLineCleaner do
 
   describe ".singularize" do
     it "keeps words that are not plurals" do
-      expect(%w[asparagus molasses hummus swiss kalamata].map { described_class.singularize(_1) })
+      expect(%w[asparagus molasses hummus swiss kalamata].map { |word| described_class.singularize(word) })
         .to eq(%w[asparagus molasses hummus swiss kalamata])
     end
 
     it "handles irregular plurals" do
-      expect(%w[leaves olives cloves tomatoes cherries].map { described_class.singularize(_1) })
+      expect(%w[leaves olives cloves tomatoes cherries].map { |word| described_class.singularize(word) })
         .to eq(%w[leaf olive clove tomato cherry])
     end
   end
