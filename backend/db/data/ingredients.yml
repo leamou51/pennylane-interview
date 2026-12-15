@@ -1,0 +1,934 @@
+- name: acorn squash
+- name: adobo seasoning
+  pantry: true
+- name: agave nectar
+  aliases: [agave syrup]
+- name: alfalfa sprouts
+- name: alfredo sauce
+- name: all-purpose flour
+  pantry: true
+  aliases: [flour, plain flour, white flour]
+- name: almond butter
+- name: almond extract
+- name: almond flour
+  aliases: [almond meal]
+- name: almond milk
+- name: almonds
+- name: american cheese
+  aliases: [processed cheese, processed cheese food, velveeta]
+- name: ancho chile powder
+  pantry: true
+  aliases: [ancho chili powder]
+- name: anchovy
+  aliases: [anchovy fillets]
+- name: andouille sausage
+- name: angel hair pasta
+- name: apple
+- name: apple cider
+- name: apple cider vinegar
+  aliases: [cider vinegar]
+- name: apple juice
+- name: apple pie spice
+  pantry: true
+- name: applesauce
+- name: apricot preserves
+  aliases: [apricot jam]
+- name: arborio rice
+- name: arrowroot powder
+  aliases: [arrowroot]
+- name: artichoke hearts
+  aliases: [artichokes]
+- name: arugula
+  aliases: [rocket]
+- name: asiago cheese
+- name: asparagus
+- name: avocado
+- name: avocado oil
+  aliases: [avocado oil cooking spray]
+- name: bacon
+  aliases: [turkey bacon]
+- name: bacon bits
+- name: bagels
+- name: baked beans
+- name: baking mix
+  aliases: [biscuit baking mix, bisquick]
+- name: baking powder
+- name: baking soda
+- name: balsamic vinaigrette
+- name: balsamic vinegar
+- name: bamboo shoots
+- name: banana
+- name: banana pepper
+- name: barbecue sauce
+  aliases: [barbeque sauce, bbq sauce]
+- name: barley
+- name: basil
+  aliases: [fresh basil, basil leaves]
+- name: bay leaf
+  pantry: true
+- name: bean sprouts
+- name: beef bouillon
+- name: beef brisket
+  aliases: [brisket]
+- name: beef broth
+  aliases: [beef stock, beef consomme]
+- name: beef chuck roast
+  aliases: [chuck roast, beef chuck]
+- name: beef short ribs
+  aliases: [short ribs]
+- name: beef stew meat
+  aliases: [stew meat]
+- name: beef tenderloin
+  aliases: [filet mignon]
+- name: beer
+- name: beet
+  aliases: [beetroot]
+- name: bell pepper
+  aliases: [red pepper, green pepper, sweet pepper]
+- name: biscuit dough
+- name: black beans
+- name: black olives
+  aliases: [olives, ripe olives]
+- name: black pepper
+  pantry: true
+  aliases: [pepper, ground pepper, peppercorns, black peppercorns]
+- name: black-eyed peas
+- name: blackberries
+- name: blue cheese
+  aliases: [gorgonzola cheese, gorgonzola]
+- name: blue cheese dressing
+  aliases: [blue cheese salad dressing]
+- name: blueberries
+- name: bok choy
+  aliases: [baby bok choy]
+- name: bologna
+- name: bourbon
+  aliases: [whiskey]
+- name: bran cereal
+- name: brandy
+- name: bread
+  aliases: [baguette]
+- name: bread crumbs
+  aliases: [breadcrumbs, panko]
+- name: bread flour
+- name: brie cheese
+  aliases: [brie]
+- name: broccoli
+- name: broccolini
+- name: brown gravy mix
+  aliases: [gravy mix]
+- name: brown mustard
+  aliases: [spicy brown mustard, stone ground mustard, whole grain mustard]
+- name: brown rice
+- name: brown sugar
+  pantry: true
+- name: brownie mix
+- name: brussels sprouts
+- name: buffalo wing sauce
+  aliases: [wing sauce]
+- name: bulgur
+- name: butter
+  pantry: true
+  aliases: [margarine]
+- name: buttermilk
+- name: butternut squash
+- name: butterscotch chips
+- name: buttery round crackers
+  aliases: [ritz crackers]
+- name: cabbage
+- name: caesar dressing
+  aliases: [caesar salad dressing]
+- name: cajun seasoning
+  pantry: true
+- name: cake flour
+- name: cannellini beans
+  aliases: [white beans, great northern beans, navy beans]
+- name: canola oil
+  pantry: true
+- name: cantaloupe
+- name: capers
+- name: caramels
+- name: caraway seed
+  pantry: true
+- name: carrot
+- name: cashews
+- name: cauliflower
+- name: cayenne pepper
+  pantry: true
+  aliases: [ground red pepper, cayenne]
+- name: celery
+- name: celery salt
+  pantry: true
+- name: celery seed
+  pantry: true
+- name: cheddar cheese
+  aliases: [cheddar]
+- name: cheese
+- name: cherries
+- name: cherry pie filling
+- name: chia seeds
+- name: chicken
+- name: chicken bouillon
+- name: chicken breast
+  aliases: [chicken tenders, chicken tenderloins]
+- name: chicken broth
+  aliases: [chicken stock]
+- name: chicken drumstick
+  aliases: [chicken legs]
+- name: chicken thigh
+- name: chicken wing
+- name: chickpea flour
+  aliases: [garbanzo bean flour]
+- name: chickpeas
+  aliases: [garbanzo beans, chick peas]
+- name: chili beans
+- name: chili garlic sauce
+  aliases: [chile garlic sauce]
+- name: chili powder
+  pantry: true
+  aliases: [chile powder]
+- name: chili sauce
+- name: chili seasoning mix
+  pantry: true
+  aliases: [chili seasoning]
+- name: chinese five-spice powder
+  pantry: true
+  aliases: [five spice powder]
+- name: chipotle chile powder
+  pantry: true
+  aliases: [chipotle powder]
+- name: chipotle peppers in adobo sauce
+  aliases: [chipotle peppers in adobo, chipotle pepper, chipotle chile in adobo sauce]
+- name: chives
+  aliases: [fresh chives]
+- name: chocolate
+  aliases: [semisweet chocolate, bittersweet chocolate, dark chocolate, baking chocolate, milk chocolate]
+- name: chocolate cake mix
+  aliases: [devil's food cake mix]
+- name: chocolate chips
+  aliases: [semisweet chocolate chips, chocolate chunks, milk chocolate chips, dark chocolate chips]
+- name: chocolate hazelnut spread
+  aliases: [nutella]
+- name: chorizo
+- name: chow mein noodles
+- name: cilantro
+  aliases: [fresh cilantro, coriander leaves]
+- name: cinnamon stick
+  pantry: true
+- name: clams
+- name: clementines
+- name: club soda
+- name: cocoa powder
+  aliases: [unsweetened cocoa, cocoa]
+- name: coconut
+  aliases: [shredded coconut, flaked coconut]
+- name: coconut cream
+- name: coconut extract
+- name: coconut flour
+- name: coconut milk
+- name: coconut oil
+- name: coconut sugar
+- name: cod
+- name: coffee
+  aliases: [brewed coffee]
+- name: cola
+- name: colby cheese
+- name: colby jack cheese
+  aliases: [colby monterey jack cheese]
+- name: coleslaw mix
+  aliases: [shredded coleslaw mix]
+- name: collard greens
+- name: confectioners sugar
+  aliases: [powdered sugar, icing sugar]
+- name: corn
+  aliases: [corn kernels, cream style corn, creamed corn]
+- name: corn flakes
+  aliases: [cornflake cereal]
+- name: corn syrup
+- name: corn tortillas
+- name: cornbread mix
+- name: corned beef
+- name: cornmeal
+  aliases: [polenta]
+- name: cornstarch
+  aliases: [corn starch]
+- name: cottage cheese
+- name: couscous
+- name: crab meat
+  aliases: [crabmeat, lump crabmeat]
+- name: cranberries
+- name: cranberry juice
+- name: cream cheese
+  aliases: [neufchatel cheese, neufchatel]
+- name: cream of celery soup
+- name: cream of chicken soup
+- name: cream of mushroom soup
+- name: cream of tartar
+- name: creme fraiche
+- name: creole seasoning
+  pantry: true
+- name: crescent roll dough
+  aliases: [crescent rolls]
+- name: crispy rice cereal
+  aliases: [rice krispies]
+- name: croutons
+- name: cucumber
+- name: cumin seed
+  pantry: true
+- name: curry powder
+  pantry: true
+- name: dates
+- name: dijon mustard
+- name: dill
+  aliases: [fresh dill]
+- name: dill pickle
+  aliases: [pickles]
+- name: dinner rolls
+  aliases: [hawaiian rolls, hawaiian bread rolls]
+- name: dried apricots
+- name: dried basil
+  pantry: true
+  aliases: [dried basil leaves]
+- name: dried chives
+  pantry: true
+- name: dried cilantro
+  pantry: true
+- name: dried cranberries
+  aliases: [craisins]
+- name: dried currants
+  aliases: [currants]
+- name: dried dill
+  pantry: true
+  aliases: [dill weed]
+- name: dried marjoram
+  pantry: true
+- name: dried mint
+  pantry: true
+  aliases: [dried mint leaves]
+- name: dried onion
+  pantry: true
+  aliases: [onion flakes, dried minced onion]
+- name: dried oregano
+  pantry: true
+  aliases: [ground oregano, mexican oregano]
+- name: dried parsley
+  pantry: true
+  aliases: [parsley flakes]
+- name: dried red chile pepper
+  pantry: true
+  aliases: [dried red chili pepper, dried chile pepper, dried chili pepper]
+- name: dried rosemary
+  pantry: true
+- name: dried sage
+  pantry: true
+  aliases: [ground sage, rubbed sage]
+- name: dried savory
+  pantry: true
+- name: dried tarragon
+  pantry: true
+- name: dried thyme
+  pantry: true
+  aliases: [ground thyme]
+- name: dry milk powder
+  aliases: [powdered milk, nonfat dry milk]
+- name: edamame
+- name: egg
+  aliases: [egg whites, egg yolks]
+- name: egg noodles
+- name: egg roll wrappers
+- name: egg substitute
+  aliases: [liquid egg substitute]
+- name: eggplant
+  aliases: [aubergine]
+- name: elbow macaroni
+  aliases: [macaroni]
+- name: enchilada sauce
+- name: english muffins
+- name: espresso
+  aliases: [instant espresso powder]
+- name: evaporated milk
+- name: fajita seasoning
+  pantry: true
+- name: farfalle pasta
+  aliases: [bow tie pasta, farfalle]
+- name: farro
+- name: fennel
+  aliases: [fennel bulb]
+- name: fennel seed
+  pantry: true
+- name: feta cheese
+  aliases: [feta]
+- name: fettuccine
+  aliases: [fettuccine pasta]
+- name: fig
+- name: fish sauce
+- name: flank steak
+- name: flax seed
+  aliases: [flaxseed, flaxseed meal]
+- name: flour tortillas
+  aliases: [tortillas, whole wheat tortillas]
+- name: fontina cheese
+- name: food coloring
+- name: french fried onions
+- name: french onion soup
+- name: fusilli pasta
+  aliases: [fusilli]
+- name: garam masala
+  pantry: true
+- name: garlic
+  aliases: [garlic cloves]
+- name: garlic powder
+  pantry: true
+  aliases: [granulated garlic, garlic granules]
+- name: garlic salt
+  pantry: true
+- name: gelatin
+  aliases: [unflavored gelatin]
+- name: ghee
+  aliases: [clarified butter]
+- name: ginger
+  aliases: [fresh ginger, ginger root, ginger paste]
+- name: ginger ale
+- name: gluten-free flour
+  aliases: [gluten free all purpose baking flour, gluten free baking flour]
+- name: goat cheese
+  aliases: [chevre]
+- name: gochujang
+- name: gouda cheese
+- name: graham crackers
+- name: granola
+- name: grapefruit
+- name: grapes
+- name: grapeseed oil
+- name: greek seasoning
+  pantry: true
+- name: greek yogurt
+- name: green beans
+  aliases: [string beans, haricots verts]
+- name: green chiles
+  aliases: [green chili, diced green chiles]
+- name: green curry paste
+- name: green olives
+  aliases: [pimento stuffed green olives]
+- name: green onion
+  aliases: [scallion, spring onion]
+- name: ground allspice
+  pantry: true
+  aliases: [allspice]
+- name: ground beef
+  aliases: [hamburger, ground sirloin, ground chuck, ground beef chuck]
+- name: ground bison
+- name: ground cardamom
+  pantry: true
+  aliases: [cardamom]
+- name: ground chicken
+  aliases: [ground chicken breast]
+- name: ground cinnamon
+  pantry: true
+  aliases: [cinnamon]
+- name: ground cloves
+  pantry: true
+  aliases: [whole cloves]
+- name: ground coriander
+  pantry: true
+  aliases: [coriander seed]
+- name: ground cumin
+  pantry: true
+  aliases: [cumin]
+- name: ground ginger
+  pantry: true
+- name: ground lamb
+- name: ground mace
+  pantry: true
+  aliases: [mace]
+- name: ground nutmeg
+  pantry: true
+  aliases: [nutmeg]
+- name: ground pork
+- name: ground sumac
+  pantry: true
+  aliases: [sumac]
+- name: ground turkey
+  aliases: [ground turkey breast]
+- name: ground turmeric
+  pantry: true
+  aliases: [turmeric]
+- name: ground veal
+- name: ground venison
+  aliases: [venison]
+- name: gruyere cheese
+  aliases: [gruyere]
+- name: guacamole
+- name: habanero pepper
+  aliases: [habanero]
+- name: half-and-half
+- name: halibut
+- name: ham
+- name: hamburger buns
+- name: hash browns
+  aliases: [hash brown potatoes]
+- name: havarti cheese
+- name: hazelnuts
+- name: heavy cream
+  aliases: [heavy whipping cream, whipping cream, double cream, cream]
+- name: hemp seeds
+- name: herbes de provence
+  pantry: true
+- name: hoagie rolls
+  aliases: [hoagie bun, sub rolls, kaiser rolls, sandwich rolls, french rolls]
+- name: hoisin sauce
+- name: honey
+- name: honey mustard
+- name: honeydew melon
+- name: horseradish
+- name: hot dog
+  aliases: [frankfurters]
+- name: hot dog buns
+- name: hot sauce
+  aliases: [hot pepper sauce, red pepper sauce, tabasco]
+- name: hummus
+- name: instant chocolate pudding mix
+  aliases: [chocolate pudding mix]
+- name: instant mashed potatoes
+  aliases: [instant potato flakes, potato flakes]
+- name: instant vanilla pudding mix
+  aliases: [vanilla pudding mix]
+- name: italian cheese blend
+  aliases: [italian blend cheese]
+- name: italian dressing
+  aliases: [italian salad dressing, italian style salad dressing]
+- name: italian dressing mix
+  aliases: [italian style salad dressing mix, italian salad dressing mix]
+- name: italian sausage
+- name: italian seasoning
+  pantry: true
+  aliases: [dried italian herbs]
+- name: jalapeno pepper
+  aliases: [jalapeno, jalapeno chile]
+- name: jicama
+- name: kalamata olives
+- name: kale
+- name: ketchup
+- name: kidney beans
+- name: kimchi
+- name: kiwi
+- name: lamb
+  aliases: [leg of lamb, lamb chops]
+- name: lard
+- name: lasagna noodles
+- name: leek
+- name: lemon
+- name: lemon extract
+- name: lemon pepper
+  pantry: true
+  aliases: [lemon pepper seasoning]
+- name: lemon-lime soda
+- name: lemongrass
+- name: lentils
+- name: lettuce
+  aliases: [mixed salad greens, salad greens, spring mix, mixed greens]
+- name: light cream
+- name: lima beans
+- name: lime
+- name: linguine
+  aliases: [linguine pasta]
+- name: liquid smoke
+- name: lobster
+- name: luncheon meat
+  aliases: [spam]
+- name: macadamia nuts
+- name: macaroni and cheese mix
+- name: mahi mahi
+- name: mandarin oranges
+- name: mango
+- name: maple syrup
+- name: maraschino cherries
+- name: marinara sauce
+  aliases: [spaghetti sauce, pasta sauce]
+- name: marjoram
+  aliases: [fresh marjoram]
+- name: marsala wine
+  aliases: [marsala]
+- name: marshmallow creme
+  aliases: [marshmallow fluff]
+- name: marshmallows
+- name: masa harina
+- name: mascarpone cheese
+  aliases: [mascarpone]
+- name: mayonnaise
+  aliases: [mayo, creamy salad dressing, miracle whip]
+- name: meatballs
+- name: mexican cheese blend
+  aliases: [mexican blend cheese, cheddar monterey jack cheese blend, taco cheese]
+- name: milk
+  aliases: [lukewarm milk]
+- name: millet
+- name: mint
+  aliases: [fresh mint, mint leaves]
+- name: mirin
+- name: miso paste
+  aliases: [miso]
+- name: mixed vegetables
+  aliases: [peas and carrots, frozen mixed vegetables]
+- name: molasses
+- name: monterey jack cheese
+  aliases: [monterey jack]
+- name: mozzarella cheese
+  aliases: [mozzarella]
+- name: mushroom
+- name: mussels
+- name: mustard powder
+  pantry: true
+  aliases: [dry mustard, ground mustard]
+- name: mustard seed
+  pantry: true
+- name: nectarine
+- name: nori
+  aliases: [seaweed]
+- name: nutritional yeast
+- name: oat bran
+- name: oat flour
+- name: oat milk
+- name: oats
+  aliases: [rolled oats, oatmeal]
+- name: okra
+- name: olive oil
+  pantry: true
+  aliases: [olive oil cooking spray]
+- name: onion
+- name: onion powder
+  pantry: true
+- name: onion salt
+  pantry: true
+- name: onion soup mix
+  aliases: [french onion soup mix]
+- name: orange
+- name: orange juice
+- name: orange marmalade
+- name: oregano
+  aliases: [fresh oregano]
+- name: orzo
+  aliases: [orzo pasta]
+- name: oyster sauce
+- name: pancetta
+- name: paprika
+  pantry: true
+- name: parmesan cheese
+  aliases: [parmigiano reggiano, parmigiano reggiano cheese, parmesan]
+- name: parsley
+  aliases: [fresh parsley, flat leaf parsley, italian parsley]
+- name: parsnip
+- name: pasta
+- name: pasta shells
+- name: peach
+- name: peanut butter
+- name: peanut oil
+- name: peanuts
+- name: pear
+- name: peas
+  aliases: [green peas]
+- name: pecans
+- name: pecorino romano cheese
+  aliases: [pecorino romano, romano cheese]
+- name: penne pasta
+  aliases: [penne]
+- name: pepper jack cheese
+  aliases: [pepperjack cheese, pepper jack]
+- name: peppermint extract
+- name: pepperoncini
+  aliases: [pepperoncini peppers]
+- name: pepperoni
+- name: pesto
+  aliases: [basil pesto]
+- name: phyllo dough
+  aliases: [filo dough]
+- name: pickle relish
+  aliases: [sweet pickle relish, dill pickle relish, relish]
+- name: pie crust
+  aliases: [pie shell, pastry crust]
+- name: pimento
+  aliases: [pimiento, pimento peppers]
+- name: pine nuts
+- name: pineapple
+- name: pineapple juice
+- name: pinto beans
+- name: pistachios
+- name: pita bread
+- name: pizza dough
+  aliases: [pizza crust]
+- name: pizza sauce
+- name: plain yogurt
+  aliases: [yogurt, natural yogurt]
+- name: plantain
+- name: plum
+- name: poblano pepper
+  aliases: [poblano, poblano chile]
+- name: pomegranate
+  aliases: [pomegranate seeds]
+- name: popcorn
+- name: poppy seeds
+- name: pork belly
+- name: pork chop
+- name: pork loin
+- name: pork ribs
+  aliases: [baby back ribs, spare ribs, pork spareribs]
+- name: pork sausage
+  aliases: [breakfast sausage, ground pork sausage, sausage]
+- name: pork shoulder
+  aliases: [pork butt]
+- name: pork tenderloin
+- name: portobello mushroom
+  aliases: [portabella mushroom]
+- name: potato
+- name: potato chips
+- name: potato starch
+- name: poultry seasoning
+  pantry: true
+- name: pretzels
+- name: prosciutto
+- name: provolone cheese
+- name: prunes
+- name: puff pastry
+- name: pumpkin pie spice
+  pantry: true
+- name: pumpkin puree
+  aliases: [canned pumpkin, pumpkin]
+- name: pumpkin seeds
+  aliases: [pepitas]
+- name: queso fresco
+- name: quinoa
+- name: radicchio
+- name: radish
+- name: raisins
+- name: ramen noodles
+- name: ranch dressing
+  aliases: [ranch style salad dressing, ranch salad dressing]
+- name: ranch dressing mix
+  aliases: [ranch salad dressing mix]
+- name: raspberries
+- name: red chile pepper
+  aliases: [red chili pepper, fresh red chile, thai chile, bird's eye chile]
+- name: red curry paste
+- name: red onion
+- name: red pepper flakes
+  pantry: true
+  aliases: [crushed red pepper, red chili flakes]
+- name: red wine
+- name: red wine vinegar
+- name: refried beans
+- name: rhubarb
+- name: ribeye steak
+  aliases: [rib eye steak]
+- name: rice
+  aliases: [white rice]
+- name: rice flour
+  aliases: [brown rice flour, white rice flour]
+- name: rice noodles
+- name: rice vinegar
+  aliases: [rice wine vinegar]
+- name: rice wine
+  aliases: [shaoxing wine]
+- name: ricotta cheese
+  aliases: [ricotta]
+- name: rigatoni
+  aliases: [rigatoni pasta]
+- name: roast beef
+- name: roasted red peppers
+- name: rosemary
+  aliases: [fresh rosemary]
+- name: rotini pasta
+  aliases: [rotini]
+- name: round steak
+  aliases: [beef round steak]
+- name: rum
+- name: rump roast
+  aliases: [beef rump roast]
+- name: rye flour
+- name: saffron
+  pantry: true
+- name: sage
+  aliases: [fresh sage]
+- name: sake
+- name: salami
+- name: salmon
+- name: salsa
+  aliases: [picante sauce, pico de gallo]
+- name: salsa verde
+- name: salt
+  pantry: true
+  aliases: [kosher salt, sea salt, coarse salt, table salt, flaky salt]
+- name: saltine crackers
+- name: sambal oelek
+- name: sauerkraut
+- name: sazon seasoning
+  pantry: true
+- name: scallops
+- name: seafood seasoning
+  pantry: true
+  aliases: [old bay seasoning]
+- name: seasoned salt
+  pantry: true
+  aliases: [seasoning salt]
+- name: self-rising flour
+- name: serrano pepper
+  aliases: [serrano chile, serrano]
+- name: sesame oil
+- name: sesame seeds
+- name: shallot
+- name: sherry
+- name: sherry vinegar
+- name: shiitake mushroom
+  aliases: [shiitake]
+- name: shortening
+- name: shrimp
+  aliases: [prawns]
+- name: sirloin steak
+  aliases: [beef sirloin, top sirloin]
+- name: skirt steak
+- name: sloppy joe sauce
+- name: smoked paprika
+  pantry: true
+- name: smoked sausage
+  aliases: [kielbasa, kielbasa sausage]
+- name: snow peas
+- name: soba noodles
+- name: sour cream
+- name: soy milk
+- name: soy sauce
+  aliases: [tamari, shoyu]
+- name: spaghetti
+  aliases: [spaghetti pasta]
+- name: spaghetti squash
+- name: spelt flour
+- name: spinach
+- name: sprinkles
+- name: sriracha
+- name: star anise
+  pantry: true
+- name: steak sauce
+- name: steak seasoning
+  pantry: true
+  aliases: [montreal steak seasoning]
+- name: stevia
+- name: strawberries
+- name: stuffing mix
+  aliases: [herb seasoned stuffing mix, prepared stuffing]
+- name: sugar snap peas
+  aliases: [snap peas]
+- name: sun-dried tomatoes
+- name: sunflower seeds
+- name: superfine sugar
+- name: sweet chili sauce
+- name: sweet potato
+  aliases: [yam]
+- name: sweetened condensed milk
+  aliases: [condensed milk]
+- name: swiss chard
+  aliases: [chard]
+- name: swiss cheese
+  aliases: [emmental cheese]
+- name: taco seasoning
+  pantry: true
+  aliases: [taco seasoning mix]
+- name: taco shells
+- name: tahini
+- name: tapioca flour
+  aliases: [tapioca starch]
+- name: tarragon
+  aliases: [fresh tarragon]
+- name: tater tots
+  aliases: [potato nuggets, bite size potato nugget]
+- name: tempeh
+- name: tequila
+- name: teriyaki sauce
+- name: thousand island dressing
+  aliases: [thousand island salad dressing]
+- name: thyme
+  aliases: [fresh thyme]
+- name: tilapia
+- name: tofu
+- name: tomatillo
+- name: tomato
+  aliases: [cherry tomatoes, grape tomatoes, plum tomatoes]
+- name: tomato juice
+- name: tomato paste
+- name: tomato sauce
+  aliases: [tomato puree]
+- name: tomato soup
+  aliases: [condensed tomato soup]
+- name: tomatoes with green chiles
+  aliases: [tomatoes and green chiles]
+- name: tortilla chips
+- name: tuna
+  aliases: [tuna in water, canned tuna, water packed tuna]
+- name: turbinado sugar
+  aliases: [raw sugar, demerara sugar]
+- name: turkey
+  aliases: [turkey breast]
+- name: turnip
+- name: udon noodles
+- name: vanilla extract
+  aliases: [vanilla]
+- name: vanilla ice cream
+  aliases: [ice cream]
+- name: vanilla sugar
+- name: vanilla yogurt
+- name: vegetable bouillon
+- name: vegetable broth
+  aliases: [vegetable stock]
+- name: vegetable oil
+  pantry: true
+  aliases: [oil, cooking oil, cooking spray, corn oil, sunflower oil, sunflower seed oil, safflower oil]
+- name: vital wheat gluten
+- name: vodka
+- name: walnuts
+- name: wasabi paste
+  aliases: [wasabi]
+- name: water
+  pantry: true
+  aliases: [ice, ice cubes]
+- name: water chestnuts
+- name: watercress
+- name: watermelon
+- name: wheat berries
+- name: wheat bran
+- name: wheat germ
+- name: whipped cream
+- name: whipped topping
+  aliases: [cool whip]
+- name: white cake mix
+- name: white chocolate chips
+  aliases: [white chocolate]
+- name: white fish
+  aliases: [whitefish, flounder, sole, swai]
+- name: white pepper
+  pantry: true
+- name: white sugar
+  pantry: true
+  aliases: [sugar, granulated sugar, caster sugar]
+- name: white vinegar
+  aliases: [vinegar]
+- name: white wine
+  aliases: [white cooking wine]
+- name: white wine vinegar
+- name: whole chicken
+- name: whole wheat flour
+  aliases: [whole wheat pastry flour]
+- name: wild rice
+- name: wonton wrappers
+- name: worcestershire sauce
+- name: xanthan gum
+- name: yeast
+  aliases: [active dry yeast, instant yeast, rapid rise yeast, bread machine yeast]
+- name: yellow cake mix
+- name: yellow mustard
+  aliases: [mustard, prepared mustard]
+- name: yellow squash
+  aliases: [summer squash]
+- name: za'atar
+  pantry: true
+  aliases: [zaatar]
+- name: ziti pasta
+  aliases: [ziti]
+- name: zucchini
+  aliases: [courgette]
