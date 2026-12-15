@@ -44,7 +44,8 @@ class IngredientLineCleaner
   end
 
   def call(line)
-    text = line.downcase.delete("®™©").gsub(/\bextra[\s-]large\b/, "large")
+    text = ActiveSupport::Inflector.transliterate(line.downcase.delete("®™©"))
+    text = text.gsub(/\bextra[\s-]large\b/, "large")
     text = remove_parentheses(text)
 
     text.split(",").lazy.map { |segment| clean_segment(segment) }.find(&:present?)

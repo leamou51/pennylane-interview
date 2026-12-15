@@ -34,6 +34,8 @@ RSpec.describe IngredientLineCleaner do
     "2 cups warm water (110 degrees F/45 degrees C)" => "water",
     "1 (10 ounce) can diced tomatoes with green chile peppers (such as RO*TEL®)" => "tomato with green chile pepper",
     "1 (16 ounce) package Jimmy Dean® Premium Pork Regular Sausage" => "jimmy dean premium pork regular sausage",
+    "1 jalapeño pepper, seeded, finely chopped" => "jalapeno pepper",
+    "½ cup shredded Gruyère cheese" => "gruyere cheese",
     "1 cinnamon stick" => "cinnamon stick",
     "4 slices bacon" => "bacon"
   }.each do |line, name|
