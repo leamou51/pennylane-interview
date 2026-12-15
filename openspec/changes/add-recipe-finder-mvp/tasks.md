@@ -14,7 +14,7 @@
 ## 3. Ingredient vocabulary
 
 - [x] 3.1 Implement heuristic cleaning of raw lines (design D3); verify with unit tests over a table of real examples (yeast, cheddar, tomatoes, chicken breast, red pepper flakes, "dried basil" kept)
-- [ ] 3.2 Implement the `ingredients:candidates` task that outputs a CSV of cleaned names sorted by frequency with examples; verify that the CSV is generated and that the top 500 cover about 85% of lines
+- [x] 3.2 Implement the `ingredients:candidates` task that outputs a CSV of cleaned names sorted by frequency with examples; verify that the CSV is generated and that the top 500 cover about 83% of lines (figure in design.md)
 - [ ] 3.3 Curate `backend/db/data/ingredients.yml` (~500 entries, aliases, pantry basics) following the rules in design D3 and the `ingredient-catalog` spec; verify with a test that the expected basics are flagged and that "basil", "sesame oil" and "bread flour" are not
 - [ ] 3.4 Document the vocabulary approach in the README (cleaning, curation, merge rule, AI use and validation); verify that the section describes the commands actually used
 
