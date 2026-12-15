@@ -13,14 +13,14 @@
 
 ## 3. Ingredient vocabulary
 
-- [ ] 3.1 Implement heuristic cleaning of raw lines (design D3); verify with unit tests over a table of real examples (yeast, cheddar, tomatoes, chicken breast, red pepper flakes, "dried basil" kept)
+- [x] 3.1 Implement heuristic cleaning of raw lines (design D3); verify with unit tests over a table of real examples (yeast, cheddar, tomatoes, chicken breast, red pepper flakes, "dried basil" kept)
 - [ ] 3.2 Implement the `ingredients:candidates` task that outputs a CSV of cleaned names sorted by frequency with examples; verify that the CSV is generated and that the top 500 cover about 85% of lines
 - [ ] 3.3 Curate `backend/db/data/ingredients.yml` (~500 entries, aliases, pantry basics) following the rules in design D3 and the `ingredient-catalog` spec; verify with a test that the expected basics are flagged and that "basil", "sesame oil" and "bread flour" are not
 - [ ] 3.4 Document the vocabulary approach in the README (cleaning, curation, merge rule, AI use and validation); verify that the section describes the commands actually used
 
 ## 4. Recipe import
 
-- [ ] 4.1 Implement linking a raw line to the longest vocabulary name or alias (design D4); verify with unit tests the `recipe-catalog` spec scenarios (garlic, cream cheese vs cheese, yeast alias, plural tomatoes, unrecognized line, "eggplant" not linked to "egg")
+- [ ] 4.1 Extract the word normalization (lowercase, punctuation removed, singularization) shared with the 3.1 cleaning into one module used by both, then implement linking a raw line to the longest vocabulary name or alias (design D4); verify with unit tests the `recipe-catalog` spec scenarios (garlic, cream cheese vs cheese, yeast alias, plural tomatoes, unrecognized line, "eggplant" not linked to "egg"), an irregular plural ("2 bay leaves" linked to "bay leaf"), and that the 3.1 cleaning tests still pass
 - [ ] 4.2 Implement the idempotent `recipes:import` task (vocabulary upsert, recipe and line import, total time); verify with a test that running the import twice creates no duplicates and that "Golden Sweet Cornbread" has a total time of 35 and 8 ordered lines, that a recipe with prep and cook times at 0 has a `NULL` `total_time`, and that an empty dataset category is stored as a `NULL` `raw_category`
 - [ ] 4.3 Add the coverage report at the end of the import; run the full import, verify that the link rate is printed and, if it is too low, enrich the vocabulary (back to 3.3)
 
