@@ -1,7 +1,23 @@
 require "zlib"
 
 class RecipeImporter
-  Result = Data.define(:recipe_count, :line_count, :linked_line_count)
+  Result = Data.define(:recipe_count, :line_count, :linked_line_count, :unlinked_line_counts) do
+    def link_rate
+      line_count.zero? ? 0.0 : linked_line_count.fdiv(line_count)
+    end
+
+    def most_frequent_unlinked(limit)
+      unlinked_line_counts.sort_by { |line, count| [ -count, line ] }.first(limit)
+    end
+
+    def coverage_report(limit)
+      [
+        format("%.1f%% of ingredient lines linked (%d of %d)", 100 * link_rate, linked_line_count, line_count),
+        "#{limit} most frequent unlinked lines:",
+        *most_frequent_unlinked(limit).map { |line, count| format("%6d  %s", count, line) }
+      ].join("\n")
+    end
+  end
 
   BATCH_SIZE = 5_000
 
@@ -38,7 +54,8 @@ class RecipeImporter
       Result.new(
         recipe_count: recipe_rows.size,
         line_count: line_rows.size,
-        linked_line_count: line_rows.count { |row| row[:ingredient_id] }
+        linked_line_count: line_rows.count { |row| row[:ingredient_id] },
+        unlinked_line_counts: line_rows.reject { |row| row[:ingredient_id] }.map { |row| row[:raw_text] }.tally
       )
     end
   end

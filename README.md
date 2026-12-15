@@ -104,7 +104,7 @@ bin/rails recipes:import
 bin/rails server
 ```
 
-`recipes:import` loads the vocabulary from `db/data/ingredients.yml`, then imports the 10,013 recipes of the dataset and links each ingredient line to the vocabulary (about 10 s). It can be run again at any time, for example after editing the vocabulary: it replaces the recipes and lines without creating duplicates, and keeps the same recipe ids.
+`recipes:import` loads the vocabulary from `db/data/ingredients.yml`, then imports the 10,013 recipes of the dataset and links each ingredient line to the vocabulary (about 10 s). It ends with a coverage report: the share of linked lines (98.3% with the current vocabulary) and the 50 most frequent unlinked lines, which show what to add to the vocabulary. It can be run again at any time, for example after editing the vocabulary: it replaces the recipes and lines without creating duplicates, and keeps the same recipe ids.
 
 The API listens on <http://localhost:3000>; <http://localhost:3000/api/health> returns `{"status":"ok"}`.
 
