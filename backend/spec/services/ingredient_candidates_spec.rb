@@ -17,7 +17,7 @@ RSpec.describe IngredientCandidates do
   subject(:result) { described_class.new(lines) }
 
   it "sorts cleaned names by decreasing frequency" do
-    expect(result.candidates.map { [ _1.name, _1.count ] }).to eq([ [ "salt", 4 ], [ "garlic", 2 ], [ "cheddar cheese", 1 ] ])
+    expect(result.candidates.map { |candidate| [ candidate.name, candidate.count ] }).to eq([ [ "salt", 4 ], [ "garlic", 2 ], [ "cheddar cheese", 1 ] ])
   end
 
   it "keeps up to three raw lines as examples, most frequent first" do
