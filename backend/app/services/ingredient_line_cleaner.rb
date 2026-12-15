@@ -26,12 +26,11 @@ class IngredientLineCleaner
 
   UNCHANGED_WORDS = %w[molasses brussels].to_set.freeze
 
-  IRREGULAR_PLURALS = {
+  SINGULAR_OVERRIDES = {
     "leaves" => "leaf",
     "olives" => "olive",
     "cloves" => "clove",
-    "chilies" => "chili",
-    "chiles" => "chile"
+    "chilies" => "chili"
   }.freeze
 
   def self.call(line)
@@ -41,7 +40,7 @@ class IngredientLineCleaner
   def self.singularize(word)
     return word if !word.end_with?("s") || UNCHANGED_WORDS.include?(word) || word.end_with?("us", "ss")
 
-    IRREGULAR_PLURALS.fetch(word) { word.singularize }
+    SINGULAR_OVERRIDES.fetch(word) { word.singularize }
   end
 
   def call(line)
