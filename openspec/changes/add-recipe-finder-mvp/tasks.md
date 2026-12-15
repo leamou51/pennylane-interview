@@ -32,7 +32,7 @@
 ## 6. Recipe suggestions
 
 - [x] 6.1 Implement the suggestions query (design D5): missing ingredients, pantry basics, unlinked lines ignored but counted in `other_count`, at least one shared ingredient, at most 2 missing, ranking, pages of 20, counts; verify with tests on a small dataset every scenario of the `recipe-suggestions` spec
-- [ ] 6.2 Expose `GET /api/recipes` with the names of each recipe's missing ingredients; verify with a request test the response shape (recipes with `other_count`, counts, total, page) and the no-ingredient case
+- [x] 6.2 Expose `GET /api/recipes` with the names of each recipe's missing ingredients; verify with a request test the response shape (recipes with `other_count`, counts, total, page) and the no-ingredient case
 
 ## 7. Recipe details
 

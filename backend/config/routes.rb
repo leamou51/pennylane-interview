@@ -8,5 +8,6 @@ Rails.application.routes.draw do
   namespace :api do
     get "health", to: "health#show"
     resources :ingredients, only: :index
+    resources :recipes, only: :index
   end
 end

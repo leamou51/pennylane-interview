@@ -22,6 +22,14 @@ class RecipeSuggestions
                  AND ri.ingredient_id NOT IN (:have)
                  AND NOT (i.pantry AND :pantry_on)
              ) AS missing_count,
+             COALESCE(
+               array_agg(DISTINCT i.name ORDER BY i.name) FILTER (
+                 WHERE ri.ingredient_id IS NOT NULL
+                   AND ri.ingredient_id NOT IN (:have)
+                   AND NOT (i.pantry AND :pantry_on)
+               ),
+               CAST('{}' AS varchar[])
+             ) AS missing_names,
              COUNT(*) FILTER (WHERE ri.ingredient_id IS NULL) AS other_count
       FROM recipe_ingredients ri
       LEFT JOIN ingredients i ON i.id = ri.ingredient_id
@@ -32,7 +40,7 @@ class RecipeSuggestions
 
   PAGE_SQL = <<~SQL
     #{SCORED_SQL}
-    SELECT r.*, s.missing_count, s.other_count
+    SELECT r.*, s.missing_count, s.missing_names, s.other_count
     FROM scored s
     JOIN recipes r ON r.id = s.id
     WHERE s.missing_count <= :max_missing
