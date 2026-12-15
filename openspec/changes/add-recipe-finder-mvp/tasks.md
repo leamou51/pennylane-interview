@@ -36,7 +36,7 @@
 
 ## 7. Recipe details
 
-- [ ] 7.1 Implement `GET /api/recipes/:id` with each line's status (have, missing, pantry, other) and the availability summary; verify with request tests the `recipe-details` spec scenarios, including the 404
+- [x] 7.1 Implement `GET /api/recipes/:id` with each line's status (have, missing, pantry, other) and the availability summary; verify with request tests the `recipe-details` spec scenarios, including the 404
 
 ## 8. Interface: ingredient selection
 
