@@ -22,10 +22,12 @@ class RecipeImporter
       linker = IngredientLinker.from_terms(terms(upsert_ingredients))
       Recipe.delete_all
 
-      recipe_rows = @recipes.map.with_index(1) { |recipe, id| recipe_row(recipe, id) }
-      line_rows = @recipes.each.with_index(1).flat_map do |recipe, id|
-        recipe["ingredients"].each.with_index(1).map do |raw_text, position|
-          { recipe_id: id, position:, raw_text:, ingredient_id: linker.call(raw_text) }
+      recipe_rows = []
+      line_rows = []
+      @recipes.each.with_index(1) do |recipe, id|
+        recipe_rows << recipe_row(recipe, id)
+        recipe["ingredients"].each.with_index(1) do |raw_text, position|
+          line_rows << { recipe_id: id, position:, raw_text:, ingredient_id: linker.call(raw_text) }
         end
       end
 
