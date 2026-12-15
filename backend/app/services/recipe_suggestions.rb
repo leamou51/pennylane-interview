@@ -55,7 +55,9 @@ class RecipeSuggestions
 
     binds = { have:, pantry_on: pantry, max_missing: MAX_MISSING }
     recipes = Recipe.find_by_sql([ PAGE_SQL, binds.merge(limit: PER_PAGE, offset: (page - 1) * PER_PAGE) ])
-    counts = empty_counts.merge(Recipe.connection.select_rows(Recipe.sanitize_sql_array([ COUNTS_SQL, binds ])).to_h)
+    counts = empty_counts.merge(
+      ApplicationRecord.connection.select_rows(ApplicationRecord.sanitize_sql_array([ COUNTS_SQL, binds ])).to_h
+    )
     Result.new(recipes:, counts:, page:)
   end
 end
