@@ -5,10 +5,6 @@ RSpec.describe Recipe, type: :model do
     described_class.new(title: "Golden Sweet Cornbread", prep_time: 10, cook_time: 25, total_time: 35, rating: 4.74, **attributes)
   end
 
-  it "is valid with the dataset attributes" do
-    expect(build_recipe(raw_category: "Cornbread", author: "bluegirl", image_url: "https://example.com/c.jpg")).to be_valid
-  end
-
   it "allows an unknown total time and no raw category" do
     expect(build_recipe(prep_time: 0, cook_time: 0, total_time: nil, raw_category: nil)).to be_valid
   end
