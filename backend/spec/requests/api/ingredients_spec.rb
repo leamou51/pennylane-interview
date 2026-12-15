@@ -6,6 +6,13 @@ RSpec.describe "GET /api/ingredients", type: :request do
     Ingredient.insert_all!(vocabulary.map { |entry| { name: entry["name"], pantry: entry.fetch("pantry", false) } })
   end
 
+  def use_in_recipe(*names)
+    recipe = Recipe.create!(title: "Test recipe", prep_time: 10, cook_time: 10, rating: 4)
+    names.each.with_index(1) do |name, position|
+      recipe.recipe_ingredients.create!(position:, raw_text: name, ingredient: Ingredient.find_by!(name:))
+    end
+  end
+
   def search(query)
     get "/api/ingredients", params: { q: query }
     expect(response).to have_http_status(:ok)
@@ -18,8 +25,22 @@ RSpec.describe "GET /api/ingredients", type: :request do
     expect(response.parsed_body.first).to eq("id" => Ingredient.find_by!(name: "garlic").id, "name" => "garlic")
   end
 
-  it "returns partial matches" do
+  it "returns partial matches, the most used first" do
+    use_in_recipe("cheddar cheese", "cream cheese")
+
     expect(search("chee")).to include("cheddar cheese", "cream cheese")
+  end
+
+  it "ranks equally close names by the number of recipe lines using them" do
+    use_in_recipe("cheddar cheese", "cheddar cheese", "cream cheese")
+    results = search("chee")
+
+    expect(results.first(3)).to eq([ "cheese", "cheddar cheese", "cream cheese" ])
+    expect(results.index("cheddar cheese")).to be < results.index("blue cheese")
+  end
+
+  it "ranks unused names by length when nothing is imported" do
+    expect(search("chee").first(3)).to eq([ "cheese", "blue cheese", "brie cheese" ])
   end
 
   it "returns at most 10 ingredients" do

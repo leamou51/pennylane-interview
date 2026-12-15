@@ -26,7 +26,7 @@
 
 ## 5. Ingredient search
 
-- [ ] 5.1 Implement `GET /api/ingredients?q=` with `ILIKE`, `word_similarity` (threshold 0.5, from 4 characters) and the ranking from design D6; verify with request tests the `ingredient-catalog` spec scenarios (chee, durian, empty input, tomatoe, chedar, to, onion first)
+- [x] 5.1 Implement `GET /api/ingredients?q=` with `ILIKE`, `word_similarity` (threshold 0.5, from 4 characters) and the ranking from design D6; verify with request tests the `ingredient-catalog` spec scenarios (chee, durian, empty input, tomatoe, chedar, to, onion first, tomato contained first, most used first)
 - [ ] 5.2 Validate the threshold on the real vocabulary with about twenty common typos and adjust if needed; verify that the 5.1 tests still pass and record the chosen threshold in design.md
 
 ## 6. Recipe suggestions

@@ -2,6 +2,7 @@ class Ingredient < ApplicationRecord
   SEARCH_LIMIT = 10
   FUZZY_SEARCH_MIN_LENGTH = 4
   WORD_SIMILARITY_THRESHOLD = 0.5
+  USAGE_COUNT_SQL = "SELECT count(*) FROM recipe_ingredients WHERE recipe_ingredients.ingredient_id = ingredients.id".freeze
 
   has_many :recipe_ingredients, dependent: :restrict_with_exception
 
@@ -16,7 +17,7 @@ class Ingredient < ApplicationRecord
     matches = where("name ILIKE ?", "%#{escaped}%")
     matches = matches.or(where("? <% name", text)) if text.length >= FUZZY_SEARCH_MIN_LENGTH
     ranking = sanitize_sql_array(
-      [ "name ILIKE ? DESC, name ILIKE ? DESC, ? <<-> name, length(name), name", "#{escaped}%", "%#{escaped}%", text ]
+      [ "name ILIKE ? DESC, name ILIKE ? DESC, ? <<-> name, (#{USAGE_COUNT_SQL}) DESC, length(name), name", "#{escaped}%", "%#{escaped}%", text ]
     )
 
     transaction do
