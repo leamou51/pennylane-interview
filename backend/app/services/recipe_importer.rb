@@ -45,8 +45,7 @@ class RecipeImporter
 
   def upsert_ingredients
     rows = @vocabulary.map { |entry| { name: entry["name"], pantry: entry.fetch("pantry", false) } }
-    Ingredient.upsert_all(rows, unique_by: :name)
-    Ingredient.where(name: rows.map { |row| row[:name] }).pluck(:name, :id).to_h
+    Ingredient.upsert_all(rows, unique_by: :name, returning: %w[name id]).rows.to_h
   end
 
   def terms(ids_by_name)
