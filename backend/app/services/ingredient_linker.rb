@@ -1,16 +1,21 @@
 class IngredientLinker
-  def initialize(terms)
-    @values_by_words = {}
+  def self.from_terms(terms)
+    values_by_words = {}
     terms.each do |term, value|
       words = IngredientText.normalize(term)
       raise ArgumentError, "#{term.inspect} has no words" if words.empty?
-      if @values_by_words.key?(words) && @values_by_words[words] != value
-        raise ArgumentError, "#{term.inspect} is already linked to #{@values_by_words[words].inspect}"
+      if values_by_words.key?(words) && values_by_words[words] != value
+        raise ArgumentError, "#{term.inspect} is already linked to #{values_by_words[words].inspect}"
       end
 
-      @values_by_words[words] = value
+      values_by_words[words] = value
     end
-    @longest_term = @values_by_words.keys.map(&:size).max || 0
+    new(values_by_words)
+  end
+
+  def initialize(values_by_words)
+    @values_by_words = values_by_words
+    @longest_term = values_by_words.keys.map(&:size).max || 0
   end
 
   def call(line)

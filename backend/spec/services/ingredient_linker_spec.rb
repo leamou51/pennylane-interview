@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe IngredientLinker do
   describe "with a small vocabulary" do
     subject(:linker) do
-      described_class.new(
+      described_class.from_terms(
         "garlic" => :garlic,
         "cream cheese" => :cream_cheese,
         "cheese" => :cheese,
@@ -42,7 +42,7 @@ RSpec.describe IngredientLinker do
   end
 
   it "rejects a term already linked to another ingredient" do
-    expect { described_class.new("tomato" => :tomato, "tomatoes" => :cherry_tomato) }.to raise_error(ArgumentError)
+    expect { described_class.from_terms("tomato" => :tomato, "tomatoes" => :cherry_tomato) }.to raise_error(ArgumentError)
   end
 
   describe "with the vocabulary file" do
@@ -50,7 +50,7 @@ RSpec.describe IngredientLinker do
       terms = YAML.load_file(Rails.root.join("db/data/ingredients.yml")).flat_map do |entry|
         [ entry["name"], *entry.fetch("aliases", []) ].map { |term| [ term, entry["name"] ] }
       end
-      described_class.new(terms)
+      described_class.from_terms(terms)
     end
 
     {
