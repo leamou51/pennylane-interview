@@ -5,13 +5,14 @@ module IngredientText
     "leaves" => "leaf",
     "olives" => "olive",
     "cloves" => "clove",
-    "chilies" => "chili"
+    "chilies" => "chili",
+    "preserves" => "preserve"
   }.freeze
 
   module_function
 
   def words(text)
-    ActiveSupport::Inflector.transliterate(text.downcase).tr("-", " ").gsub(/[^a-z\s]/, " ").split
+    ActiveSupport::Inflector.transliterate(text.downcase.gsub(/['’]s\b/, "")).tr("-", " ").gsub(/[^a-z\s]/, " ").split
   end
 
   def singularize(word)
