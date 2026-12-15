@@ -70,6 +70,23 @@ RSpec.describe "GET /api/ingredients", type: :request do
     expect(search("chedar")).to include("cheddar cheese")
   end
 
+  {
+    "mozarela" => "mozzarella cheese",
+    "parmasan" => "parmesan cheese",
+    "brocoli" => "broccoli",
+    "zuchini" => "zucchini",
+    "cinamon" => "ground cinnamon",
+    "jalepeno" => "jalapeno pepper",
+    "worchestershire" => "worcestershire sauce",
+    "mayonaise" => "mayonnaise",
+    "corriander" => "ground coriander",
+    "pinapple" => "pineapple"
+  }.each do |typo, ingredient|
+    it "finds #{ingredient.inspect} for the typo #{typo.inspect}" do
+      expect(search(typo)).to include(ingredient)
+    end
+  end
+
   it "only returns names containing a short input" do
     results = search("to")
 
