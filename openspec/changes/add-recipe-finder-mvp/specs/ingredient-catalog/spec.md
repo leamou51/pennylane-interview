@@ -63,7 +63,7 @@ From 4 typed characters on, the search SHALL also return ingredients where part 
 - **THEN** only ingredients whose name contains "to" are returned
 
 ### Requirement: Search result ranking
-Search results SHALL be ranked first by names starting with the search text, then by decreasing closeness to the search text, then by increasing name length.
+Search results SHALL be ranked first by names starting with the search text, then by names containing it, then by decreasing closeness to the search text, then by decreasing number of recipe lines using the ingredient, then by increasing name length.
 
 #### Scenario: Prefix first
 - **WHEN** the user searches for "onion"
@@ -72,3 +72,7 @@ Search results SHALL be ranked first by names starting with the search text, the
 #### Scenario: Exact match before approximate match
 - **WHEN** the user searches for "tomato"
 - **THEN** ingredients whose name contains "tomato" appear before any result found only by similarity
+
+#### Scenario: Most used first
+- **WHEN** the user searches for "chee"
+- **THEN** "cheddar cheese" and "cream cheese", used in many recipes, are among the results, ahead of rarely used cheeses of the same closeness

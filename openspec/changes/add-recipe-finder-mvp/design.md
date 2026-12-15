@@ -153,9 +153,15 @@ LIMIT 20 OFFSET :offset;
 SELECT id, name FROM ingredients
 WHERE name ILIKE '%' || :q || '%'
    OR (length(:q) >= 4 AND :q <% name)
-ORDER BY (name ILIKE :q || '%') DESC, :q <<-> name, length(name)
+ORDER BY (name ILIKE :q || '%') DESC,
+         (name ILIKE '%' || :q || '%') DESC,
+         :q <<-> name,
+         (SELECT count(*) FROM recipe_ingredients ri WHERE ri.ingredient_id = ingredients.id) DESC,
+         length(name), name
 LIMIT 10;
 ```
+
+Names containing the input come before names found only by similarity, which `<<->` alone does not guarantee for a partial word. Equally close names are then ranked by the number of recipe lines using them: 29 names contain "chee", all equally close, and ranking by length would keep the 10 shortest and leave out "cheddar cheese" (772 lines); by usage, "chee" gives cheese, parmesan, cheddar, mozzarella, cream cheese… The count runs only on the filtered candidates through the index on `recipe_ingredients.ingredient_id`: measured at about 2–4 ms against 1.5–2.5 ms by length, on the full import. Length, then name, settle the remaining ties (for example before any import, when every count is 0).
 
 `word_similarity` compares the input with the closest portion of the name (suited to short input against multi-word names), unlike `similarity`, which penalizes long names. Threshold `pg_trgm.word_similarity_threshold = 0.5` (set at the database level or with `SET LOCAL`). The GIN trigram index serves both `ILIKE '%…%'` and `<%`. A trial on a sample gives: "tomatoe" → tomato (0.75), "chedar" → cheddar cheese (0.71, other cheeses at 0.43), "mozarela" → mozzarella cheese (0.55); "to" would surface "potato" (0.33), hence the 4-character minimum.
 
