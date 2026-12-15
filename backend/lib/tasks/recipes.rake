@@ -11,5 +11,6 @@ namespace :recipes do
       "Imported %d recipes and %d ingredient lines (%d linked) in %.1fs",
       result.recipe_count, result.line_count, result.linked_line_count, Time.current - started
     )
+    puts result.coverage_report(50)
   end
 end

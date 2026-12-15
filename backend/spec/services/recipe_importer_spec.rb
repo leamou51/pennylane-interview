@@ -78,6 +78,29 @@ RSpec.describe RecipeImporter do
     expect(line).to have_attributes(raw_text: "12 toothpicks", ingredient_id: nil)
   end
 
+  describe "coverage report" do
+    let(:recipes) do
+      [ cornbread.merge("ingredients" => [ "1 egg", "12 toothpicks", "aluminum foil", "12 toothpicks", "3 cloves garlic" ]) ]
+    end
+
+    it "gives the share of linked lines and the unlinked lines by frequency" do
+      result = importer.call
+
+      expect(result.link_rate).to eq(2.0 / 5)
+      expect(result.most_frequent_unlinked(50)).to eq([ [ "12 toothpicks", 2 ], [ "aluminum foil", 1 ] ])
+    end
+
+    it "keeps only the requested number of unlinked lines" do
+      expect(importer.call.most_frequent_unlinked(1)).to eq([ [ "12 toothpicks", 2 ] ])
+    end
+
+    it "prints the percentage and the counted unlinked lines" do
+      expect(importer.call.coverage_report(50).lines.map(&:strip)).to eq(
+        [ "40.0% of ingredient lines linked (2 of 5)", "50 most frequent unlinked lines:", "2  12 toothpicks", "1  aluminum foil" ]
+      )
+    end
+  end
+
   it "lets new recipes be created after the import" do
     importer.call
 
