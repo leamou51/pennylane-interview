@@ -4,7 +4,7 @@
 
 - [x] 1.1 Create `backend/` as a Rails 8 API app with PostgreSQL, RSpec (or Minitest) and `DATABASE_URL` configuration; verify that `bin/rails db:create` and the empty test suite pass
 - [x] 1.2 Create `frontend/` with Vite, React, TypeScript and Mantine, plus the `/api` proxy to Rails; verify that `npm run dev` shows a Mantine page and that an `/api/health` call from the front end reaches Rails
-- [ ] 1.3 Version the dataset `backend/db/data/recipes-en.json.gz` and document local setup in the README (prerequisites, start commands); verify that the documented commands work on a fresh clone
+- [x] 1.3 Version the dataset `backend/db/data/recipes-en.json.gz` and document local setup in the README (prerequisites, start commands); verify that the documented commands work on a fresh clone
 
 ## 2. Data model
 
