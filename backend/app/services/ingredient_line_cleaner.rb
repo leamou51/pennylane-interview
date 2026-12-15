@@ -20,7 +20,7 @@ class IngredientLineCleaner
     torn cut separated leftover
   ].to_set.freeze
 
-  STOP_WORDS = %w[a an the of such as plus more about into at to room temperature taste needed desired].to_set.freeze
+  IGNORED_WORDS = %w[a an the of such as plus more about into at to room temperature taste needed desired].to_set.freeze
 
   TRUNCATING_WORDS = %w[or for].to_set.freeze
 
@@ -62,7 +62,7 @@ class IngredientLineCleaner
     words = segment.tr("-", " ").gsub(/[^a-z\s]/, " ").split
     words = words.drop_while { |word| UNITS.include?(word) || DESCRIPTORS.include?(word) || word == "or" }
     words = words.take_while { |word| !TRUNCATING_WORDS.include?(word) }
-    words = words.reject { |word| DESCRIPTORS.include?(word) || STOP_WORDS.include?(word) }
+    words = words.reject { |word| DESCRIPTORS.include?(word) || IGNORED_WORDS.include?(word) }
     words.map { |word| self.class.singularize(word) }.join(" ")
   end
 end
