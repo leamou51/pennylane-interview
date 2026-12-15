@@ -99,6 +99,8 @@ Curation rules ("flat, merged" model):
 
 At import, each raw line is normalized (lowercase, punctuation removed, words singularized) and compared with the set of normalized vocabulary names and aliases; the longest term present as a sequence of whole words wins. Matching runs on the raw line, not on the cleaned version from D3: the vocabulary acts as the filter, which is more robust than piling up regular expressions.
 
+The raw line and the vocabulary names and aliases go through the same word normalization as the D3 cleaning (lowercase, punctuation removed, and the same singularization, including its corrections for words the Rails inflector gets wrong such as "leaves", "olives" and "cloves"), shared in a single module. Vocabulary names come from the cleaned candidates, so they are written in the singular the cleaning produces: with another rule, "2 bay leaves" would become "bay leafe" and miss "bay leaf".
+
 The import is an explicit, idempotent task (`recipes:import`): vocabulary loaded by upsert on `name`, then recipes and lines recreated in a transaction. It prints the coverage report (`recipe-catalog` spec).
 
 *Alternatives:* plain substring matching ("egg" would match "eggplant"); import inside `db:seed` (mixes demo data and import; a dedicated task is more explicit).

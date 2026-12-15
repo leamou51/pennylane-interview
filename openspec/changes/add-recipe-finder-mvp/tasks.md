@@ -20,7 +20,7 @@
 
 ## 4. Recipe import
 
-- [ ] 4.1 Implement linking a raw line to the longest vocabulary name or alias (design D4); verify with unit tests the `recipe-catalog` spec scenarios (garlic, cream cheese vs cheese, yeast alias, plural tomatoes, unrecognized line, "eggplant" not linked to "egg")
+- [ ] 4.1 Extract the word normalization (lowercase, punctuation removed, singularization) shared with the 3.1 cleaning into one module used by both, then implement linking a raw line to the longest vocabulary name or alias (design D4); verify with unit tests the `recipe-catalog` spec scenarios (garlic, cream cheese vs cheese, yeast alias, plural tomatoes, unrecognized line, "eggplant" not linked to "egg"), an irregular plural ("2 bay leaves" linked to "bay leaf"), and that the 3.1 cleaning tests still pass
 - [ ] 4.2 Implement the idempotent `recipes:import` task (vocabulary upsert, recipe and line import, total time); verify with a test that running the import twice creates no duplicates and that "Golden Sweet Cornbread" has a total time of 35 and 8 ordered lines, that a recipe with prep and cook times at 0 has a `NULL` `total_time`, and that an empty dataset category is stored as a `NULL` `raw_category`
 - [ ] 4.3 Add the coverage report at the end of the import; run the full import, verify that the link rate is printed and, if it is too low, enrich the vocabulary (back to 3.3)
 
