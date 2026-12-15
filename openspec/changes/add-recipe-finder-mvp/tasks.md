@@ -8,7 +8,7 @@
 
 ## 2. Data model
 
-- [ ] 2.1 Write the migrations for `ingredients` (unique name, `pantry`, `pg_trgm` extension, GIN trigram index), `recipes` and `recipe_ingredients` (unique index on `(recipe_id, position)`, index on `ingredient_id`) per design D2; verify `bin/rails db:migrate` and the generated schema
+- [x] 2.1 Write the migrations for `ingredients` (unique name, `pantry`, `pg_trgm` extension, GIN trigram index), `recipes` and `recipe_ingredients` (unique index on `(recipe_id, position)`, index on `ingredient_id`) per design D2; verify `bin/rails db:migrate` and the generated schema
 - [ ] 2.2 Create the `Ingredient`, `Recipe` and `RecipeIngredient` models with associations and validations; verify with model tests (name uniqueness, lines ordered by `position` starting at 1, a duplicate `(recipe_id, position)` rejected)
 
 ## 3. Ingredient vocabulary
