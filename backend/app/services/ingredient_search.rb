@@ -24,9 +24,11 @@ class IngredientSearch
     text = query.to_s.squish
     return [] if text.empty?
 
-    escaped = Ingredient.sanitize_sql_like(text)
-    Ingredient.transaction do
-      Ingredient.connection.execute(Ingredient.sanitize_sql_array([ "SET LOCAL pg_trgm.word_similarity_threshold = ?", WORD_SIMILARITY_THRESHOLD ]))
+    escaped = ApplicationRecord.sanitize_sql_like(text)
+    ApplicationRecord.transaction do
+      ApplicationRecord.connection.execute(
+        ApplicationRecord.sanitize_sql_array([ "SET LOCAL pg_trgm.word_similarity_threshold = ?", WORD_SIMILARITY_THRESHOLD ])
+      )
       Ingredient.find_by_sql(
         [ SQL, { text:, prefix: "#{escaped}%", contains: "%#{escaped}%", fuzzy_min_length: FUZZY_MIN_LENGTH, limit: LIMIT } ]
       )
