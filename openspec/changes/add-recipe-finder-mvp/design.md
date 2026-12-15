@@ -97,7 +97,7 @@ Curation rules ("flat, merged" model):
 
 ### D4. Linking lines: longest term on the raw line
 
-At import, each raw line is normalized (lowercase, punctuation removed, words singularized) and compared with the set of normalized vocabulary names and aliases; the longest term present as a sequence of whole words wins. Matching runs on the raw line, not on the cleaned version from D3: the vocabulary acts as the filter, which is more robust than piling up regular expressions.
+At import, each raw line is normalized (lowercase, punctuation removed, words singularized) and compared with the set of normalized vocabulary names and aliases; the longest term present as a sequence of whole words wins; on equal length, the leftmost term in the line wins ("salt and pepper to taste" links to "salt"). Matching runs on the raw line, not on the cleaned version from D3: the vocabulary acts as the filter, which is more robust than piling up regular expressions.
 
 The raw line and the vocabulary names and aliases go through the same word normalization as the D3 cleaning (lowercase, punctuation removed, and the same singularization, including its corrections for words the Rails inflector gets wrong such as "leaves", "olives" and "cloves"), shared in a single module. Vocabulary names come from the cleaned candidates, so they are written in the singular the cleaning produces: with another rule, "2 bay leaves" would become "bay leafe" and miss "bay leaf".
 

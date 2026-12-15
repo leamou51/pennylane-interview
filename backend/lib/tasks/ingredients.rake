@@ -8,7 +8,7 @@ namespace :ingredients do
     output = ENV.fetch("OUTPUT", Rails.root.join("tmp/ingredient_candidates.csv").to_s)
 
     recipes = JSON.parse(Zlib::GzipReader.open(dataset, &:read))
-    result = IngredientCandidates.new(recipes.flat_map { |recipe| recipe["ingredients"] })
+    result = IngredientCandidates.from_lines(recipes.flat_map { |recipe| recipe["ingredients"] })
 
     cumulative = 0
     CSV.open(output, "w") do |csv|

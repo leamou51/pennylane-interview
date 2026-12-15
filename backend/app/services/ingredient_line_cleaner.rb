@@ -24,23 +24,8 @@ class IngredientLineCleaner
 
   TRUNCATING_WORDS = %w[or for].to_set.freeze
 
-  UNCHANGED_WORDS = %w[molasses brussels].to_set.freeze
-
-  SINGULAR_OVERRIDES = {
-    "leaves" => "leaf",
-    "olives" => "olive",
-    "cloves" => "clove",
-    "chilies" => "chili"
-  }.freeze
-
   def self.call(line)
     new.call(line)
-  end
-
-  def self.singularize(word)
-    return word if !word.end_with?("s") || UNCHANGED_WORDS.include?(word) || word.end_with?("us", "ss")
-
-    SINGULAR_OVERRIDES.fetch(word) { word.singularize }
   end
 
   def call(line)
@@ -59,10 +44,10 @@ class IngredientLineCleaner
   end
 
   def clean_segment(segment)
-    words = segment.tr("-", " ").gsub(/[^a-z\s]/, " ").split
+    words = IngredientText.words(segment)
     words = words.drop_while { |word| UNITS.include?(word) || DESCRIPTORS.include?(word) || word == "or" }
     words = words.take_while { |word| !TRUNCATING_WORDS.include?(word) }
     words = words.reject { |word| DESCRIPTORS.include?(word) || IGNORED_WORDS.include?(word) }
-    words.map { |word| self.class.singularize(word) }.join(" ")
+    words.map { |word| IngredientText.singularize(word) }.join(" ")
   end
 end

@@ -9,10 +9,6 @@ RSpec.describe "db/data/ingredients.yml" do
     entry.fetch("pantry", false)
   end
 
-  def normalize(term)
-    term.tr("-", " ").gsub(/[^a-z\s]/, " ").split.map { |word| IngredientLineCleaner.singularize(word) }.join(" ")
-  end
-
   it "flags the pantry basics of the ingredient-catalog spec" do
     basics = [
       "salt", "black pepper", "dried basil", "dried oregano", "ground cinnamon", "paprika",
@@ -40,7 +36,7 @@ RSpec.describe "db/data/ingredients.yml" do
 
   it "maps every name and alias to a single entry once singular and plural forms are ignored" do
     owners = entries.flat_map do |entry|
-      [ entry["name"], *entry.fetch("aliases", []) ].map { |term| [ normalize(term), entry["name"] ] }
+      [ entry["name"], *entry.fetch("aliases", []) ].map { |term| [ IngredientText.normalize(term), entry["name"] ] }
     end
     conflicts = owners.group_by(&:first).select { |_, pairs| pairs.map(&:last).uniq.size > 1 }
 
