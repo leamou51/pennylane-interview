@@ -9,6 +9,14 @@ RSpec.describe IngredientText do
     it "splits hyphenated words and transliterates accents" do
       expect(described_class.normalize("1 jalapeño, all-purpose")).to eq(%w[jalapeno all purpose])
     end
+
+    it "drops a possessive 's instead of leaving a lone s" do
+      expect(described_class.normalize("1 package devil's food cake mix, Frank’s RedHot")).to eq(%w[package devil food cake mix frank redhot])
+    end
+
+    it "keeps other apostrophes as word separators" do
+      expect(described_class.normalize("za'atar")).to eq(%w[za atar])
+    end
   end
 
   describe ".singularize" do
@@ -18,8 +26,8 @@ RSpec.describe IngredientText do
     end
 
     it "corrects the plurals the Rails inflector gets wrong" do
-      expect(%w[leaves olives cloves chilies tomatoes cherries].map { |word| described_class.singularize(word) })
-        .to eq(%w[leaf olive clove chili tomato cherry])
+      expect(%w[leaves olives cloves chilies preserves tomatoes cherries].map { |word| described_class.singularize(word) })
+        .to eq(%w[leaf olive clove chili preserve tomato cherry])
     end
   end
 end
