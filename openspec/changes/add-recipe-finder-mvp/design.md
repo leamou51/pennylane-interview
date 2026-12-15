@@ -121,13 +121,21 @@ scored AS (
              AND ri.ingredient_id NOT IN (:have)
              AND NOT (i.pantry AND :pantry_on)
          ) AS missing_count,
+         COALESCE(
+           array_agg(DISTINCT i.name ORDER BY i.name) FILTER (
+             WHERE ri.ingredient_id IS NOT NULL
+               AND ri.ingredient_id NOT IN (:have)
+               AND NOT (i.pantry AND :pantry_on)
+           ),
+           CAST('{}' AS varchar[])
+         ) AS missing_names,
          COUNT(*) FILTER (WHERE ri.ingredient_id IS NULL) AS other_count
   FROM recipe_ingredients ri
   LEFT JOIN ingredients i ON i.id = ri.ingredient_id   -- unlinked lines kept, for other_count
   WHERE ri.recipe_id IN (SELECT recipe_id FROM candidates)
   GROUP BY ri.recipe_id
 )
-SELECT r.*, s.missing_count, s.other_count
+SELECT r.*, s.missing_count, s.missing_names, s.other_count
 FROM scored s
 JOIN recipes r ON r.id = s.id
 WHERE s.missing_count <= 2
@@ -139,11 +147,12 @@ LIMIT 20 OFFSET :offset;
 - `scored` works on `recipe_ingredients` alone; `recipes` is joined only at the end, for the displayed columns.
 - Unlinked lines (`ingredient_id IS NULL`) never count as missing (`IS NOT NULL` in the filter): counting them would leave most recipes never "ready to cook" whatever the user has (an estimate with a 500-entry vocabulary gives ~75% of recipes with at least one unlinked line, ~20% with three or more). They are counted separately in `other_count`, which the card shows ("+1 other item") so the compromise stays visible; the left join keeps them for that count.
 - `COUNT(DISTINCT …)` counts an ingredient appearing on several lines once.
+- `array_agg(DISTINCT i.name ORDER BY i.name)` collects the names of the missing ingredients in the same pass, with the same filter as `missing_count`: an ingredient on several lines appears once, and names are sorted alphabetically so the same request always returns the same list. `COALESCE` turns the `NULL` of a ready recipe into an empty array. `CAST(… AS …)` is used instead of `::`, which Rails named binds would read as a parameter.
 - `r.id` as the last sort key makes pagination deterministic.
 
 **Parameters.** `:have`, `:pantry_on` and `:offset` are named bind parameters filled by the back end from the HTTP request, never interpolated: `:have` from `ingredient_ids[]` (cast to integers, duplicates removed), `:pantry_on` from `pantry` (boolean, default `true`), `:offset` from `page` (`(page - 1) * 20`, page defaulting to 1). The query is run with Rails named binds (`sanitize_sql_array` / `find_by_sql`), which expand an array into a comma-separated list, hence `IN (:have)` rather than `= ANY(:have)`. An empty `ingredient_ids[]` is handled before the query (empty result), because `IN ()` is invalid SQL and the interface requires at least one ingredient anyway.
 
-**Per-missing-count totals** come from a second query over the same CTEs (`SELECT missing_count, COUNT(*) FROM scored WHERE missing_count <= 2 GROUP BY missing_count`). The names of the missing ingredients for the recipes on the page come from a third query restricted to that page's identifiers.
+**Per-missing-count totals** come from a second query over the same CTEs (`SELECT missing_count, COUNT(*) FROM scored WHERE missing_count <= 2 GROUP BY missing_count`). The counts query does not select `missing_names`, so PostgreSQL does not build the arrays there.
 
 *Alternatives:* a response grouped by number of missing ingredients with per-group pagination (several queries or window functions for the same rendering); a precomputed `missing_count` column (impossible, it depends on the user); totals in the same query through window functions (`COUNT(*) FILTER (WHERE missing_count = 0) OVER ()`, one per group), which avoids computing the CTEs twice but repeats the totals on every row, returns no totals for an empty page and is harder to read, for a gain of a few milliseconds at this scale.
 

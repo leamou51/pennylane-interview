@@ -29,7 +29,7 @@ RSpec.describe "GET /api/recipes", type: :request do
         },
         {
           "id" => Recipe.find_by!(title: "Squash custard").id, "title" => "Squash custard", "image_url" => nil, "rating" => 4.2,
-          "total_time" => nil, "raw_category" => nil, "missing_count" => 2, "missing" => [ "spaghetti squash", "milk" ], "other_count" => 0
+          "total_time" => nil, "raw_category" => nil, "missing_count" => 2, "missing" => [ "milk", "spaghetti squash" ], "other_count" => 0
         }
       ],
       "counts" => { "0" => 1, "1" => 0, "2" => 1 },
@@ -40,6 +40,14 @@ RSpec.describe "GET /api/recipes", type: :request do
 
   it "names a single missing ingredient" do
     create_recipe("Squash bake", [ spaghetti_squash, egg ])
+
+    get "/api/recipes", params: { ingredient_ids: [ egg.id ] }
+
+    expect(response.parsed_body["recipes"].sole).to include("missing_count" => 1, "missing" => [ "spaghetti squash" ])
+  end
+
+  it "names an ingredient appearing on several lines once" do
+    create_recipe("Squash gratin", [ egg, spaghetti_squash, spaghetti_squash ])
 
     get "/api/recipes", params: { ingredient_ids: [ egg.id ] }
 

@@ -4,7 +4,7 @@ module Api
       result = RecipeSuggestions.call(ingredient_ids:, pantry: pantry?, page:)
 
       render json: {
-        recipes: result.recipes.map { |recipe| recipe_card(recipe, result.missing_names.fetch(recipe.id, [])) },
+        recipes: result.recipes.map { |recipe| recipe_card(recipe) },
         counts: result.counts,
         total: result.total,
         page: result.page
@@ -25,7 +25,7 @@ module Api
       [ params[:page].to_i, 1 ].max
     end
 
-    def recipe_card(recipe, missing)
+    def recipe_card(recipe)
       {
         id: recipe.id,
         title: recipe.title,
@@ -34,7 +34,7 @@ module Api
         total_time: recipe.total_time,
         raw_category: recipe.raw_category,
         missing_count: recipe.missing_count,
-        missing:,
+        missing: recipe.missing_names,
         other_count: recipe.other_count
       }
     end
