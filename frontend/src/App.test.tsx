@@ -31,6 +31,8 @@ function mockIngredientSearch() {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = new URL(String(input), 'http://localhost')
     if (url.pathname === '/api/recipes') {
+      if (url.searchParams.getAll('ingredient_ids[]').includes('14'))
+        return jsonResponse({ recipes: [], counts: { 0: 0, 1: 0, 2: 0 }, total: 0, page: 1 })
       const total = url.searchParams.get('pantry') === 'true' ? 3 : 1
       return jsonResponse({ recipes: [], counts: { 0: total, 1: 0, 2: 0 }, total, page: 1 })
     }
@@ -302,6 +304,23 @@ describe('Show recipes', () => {
     expect(screen.getByRole('heading', { name: '3 recipes for your ingredients' })).toBeVisible()
     expect(pillNames()).toEqual(['egg'])
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+})
+
+describe('No recipe for the list', () => {
+  beforeEach(() => {
+    mockIngredientSearch()
+  })
+
+  it('disables the button and invites adding ingredients on the home screen', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await addIngredient(user, 'yea', 'yeast')
+
+    const button = await screen.findByRole('button', { name: 'No recipes yet' })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAccessibleDescription('No recipe matches these ingredients. Add a few more to see suggestions.')
   })
 })
 

@@ -155,3 +155,24 @@ describe('formatting', () => {
     expect([4.74, 4.6, 5].map(formatRating)).toEqual(['4.74', '4.6', '5.0'])
   })
 })
+
+describe('No results', () => {
+  it('says that no recipe matches and invites adding ingredients', async () => {
+    mockRecipes([])
+    renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
+
+    expect(await screen.findByRole('heading', { name: 'No recipe matches your ingredients yet' })).toBeVisible()
+    expect(screen.getByText(/Add a few more ingredients to see suggestions/)).toBeVisible()
+    expect(screen.getByRole('heading', { name: '0 recipes for your ingredients' })).toBeVisible()
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('does not show the message while recipes match', async () => {
+    mockRecipes(READY)
+    renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
+
+    await screen.findByRole('heading', { name: '9 recipes for your ingredients' })
+    expect(screen.queryByText('No recipe matches your ingredients yet')).not.toBeInTheDocument()
+  })
+})
