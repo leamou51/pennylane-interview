@@ -69,7 +69,16 @@ function App() {
         ) : (
           <Container size={1240} py="lg">
             <Flex gap="lg" align="flex-start" direction={{ base: 'column', sm: 'row' }}>
-              <Paper withBorder radius="md" p="md" w={{ base: '100%', sm: 320 }} style={{ flex: 'none' }}>
+              <Paper
+                withBorder
+                radius="md"
+                p="md"
+                w={{ base: '100%', sm: 320 }}
+                pos={{ base: 'static', sm: 'sticky' }}
+                top={76}
+                mah={{ sm: 'calc(100dvh - 92px)' }}
+                style={{ flex: 'none', overflowY: 'auto', zIndex: 1 }}
+              >
                 <Stack gap="md">
                   {panel}
                   <PantrySwitch checked={pantry} onChange={setPantry} />
