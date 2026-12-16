@@ -231,7 +231,7 @@ Not part of the MVP. Documented because "It's dinner time!" makes a "main dishes
 - [An "A and B" line is linked to a single ingredient] → mostly basics ("salt and pepper") or alternatives ("butter or margarine"), with no effect on missing counts; documented limitation.
 - [Merging substitutable ingredients: less precision] → deliberate choice in favor of "what can I cook tonight"; explicit, documented curation rule.
 - [Approximate search: letter swaps ("onoin") are poorly tolerated] → limitation documented in the README.
-- [Similarity threshold tuned on a sample] → validate against the real vocabulary with a set of common typos before settling on it.
+- [Similarity threshold: a compromise between typos found and noise on short words] → validated on the full vocabulary with 30 common typos (D6); two are still missed.
 - [Trigram index unused by the planner at this size (about 600 ingredients, 1,000 terms), and alias search not indexable] → accepted for the MVP (about 3 ms per search); a materialized view of searchable terms is the planned evolution (D6).
 - [External images unavailable] → placeholder visual; check a sample of URLs early.
 - [Bonus category classification: debatable cases and ~8% unclassified] → explicit overrides, visible "unclassified" bucket rather than a forced guess.
@@ -244,4 +244,3 @@ No existing data to migrate. Setup: Rails migrations, then `rails recipes:import
 ## Open Questions
 
 - Hosting provider and PostgreSQL provider (configuration only, chosen at deployment time).
-- Final similarity threshold value (0.5 by default, to be confirmed on the real vocabulary).

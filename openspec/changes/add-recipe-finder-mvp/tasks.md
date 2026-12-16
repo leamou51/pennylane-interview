@@ -53,7 +53,7 @@
 
 ## 10. README and deliverables
 
-- [ ] 10.1 Write in the README the 3 user stories, the technical choices and their alternatives (linking to design.md), the accepted limitations (unrecognized lines, one line = one ingredient, letter swaps, aliases not searched) and the use of AI tools; verify that every design.md decision is summarized there
+- [x] 10.1 Write in the README the 3 user stories, the technical choices and their alternatives (linking to design.md), the accepted limitations (unrecognized lines, one line = one ingredient, letter swaps, aliases only shown as a hint) and the use of AI tools; verify that every design.md decision is summarized there
 
 ## 11. Deployment
 
