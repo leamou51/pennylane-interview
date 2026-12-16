@@ -48,6 +48,8 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
         </Alert>
       )}
 
+      {firstPage && !stale && firstPage.total === 0 && <NoRecipes />}
+
       <Stack gap="xl" style={{ opacity: stale ? 0.5 : 1 }} aria-busy={stale}>
         {firstPage &&
           SECTIONS.map(({ missingCount, title }) => {
@@ -75,6 +77,24 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
         </Button>
       )}
     </Stack>
+  )
+}
+
+function NoRecipes() {
+  return (
+    <Paper withBorder radius="md" p="xl" ta="center">
+      <Stack gap="xs" align="center">
+        <Text fz={32} lh={1} aria-hidden>
+          🥕
+        </Text>
+        <Title order={2} fz="lg">
+          No recipe matches your ingredients yet
+        </Title>
+        <Text c="dimmed" maw={420}>
+          Every recipe needs more than 2 ingredients you don't have. Add a few more ingredients to see suggestions.
+        </Text>
+      </Stack>
+    </Paper>
   )
 }
 
