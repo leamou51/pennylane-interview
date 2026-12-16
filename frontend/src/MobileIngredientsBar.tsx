@@ -16,7 +16,7 @@ export function MobileIngredientsBar({ ingredients, children }: MobileIngredient
 
   return (
     <>
-      <Box pos="sticky" top={60} py="xs" mt="-xs" bg="gray.0" style={{ zIndex: 2 }}>
+      <Box pos="sticky" top={60} py="xs" mt="-xs" bg="gray.0" style={{ zIndex: 'var(--mantine-z-index-app)' }}>
         <Paper withBorder radius="md" px="md" py="sm">
           <Group justify="space-between" wrap="nowrap" gap="sm">
             <Stack gap={0} style={{ minWidth: 0 }}>
