@@ -1,7 +1,9 @@
 import { Alert, Badge, Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import { useState } from 'react'
 import type { Ingredient, RecipeCard as Recipe } from './api.ts'
 import { recipeCountLabel } from './format.ts'
 import { RecipeCard } from './RecipeCard.tsx'
+import { RecipeModal } from './RecipeModal.tsx'
 import { useRecipeSuggestions } from './useRecipeSuggestions.ts'
 
 const SECTIONS = [
@@ -17,6 +19,7 @@ type ResultsScreenProps = {
 
 export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
   const suggestions = useRecipeSuggestions(ingredients, pantry)
+  const [openRecipe, setOpenRecipe] = useState<Recipe | null>(null)
 
   if (ingredients.length === 0) {
     return (
@@ -61,6 +64,7 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
                 title={title}
                 count={firstPage.counts[String(missingCount) as '0' | '1' | '2']}
                 recipes={sectionRecipes}
+                onOpen={setOpenRecipe}
               />
             )
           })}
@@ -76,6 +80,8 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
           Show more
         </Button>
       )}
+
+      <RecipeModal recipe={openRecipe} ingredients={ingredients} pantry={pantry} onClose={() => setOpenRecipe(null)} />
     </Stack>
   )
 }
@@ -98,7 +104,17 @@ function NoRecipes() {
   )
 }
 
-function RecipeSection({ title, count, recipes }: { title: string; count: number; recipes: Recipe[] }) {
+function RecipeSection({
+  title,
+  count,
+  recipes,
+  onOpen,
+}: {
+  title: string
+  count: number
+  recipes: Recipe[]
+  onOpen: (recipe: Recipe) => void
+}) {
   const headingId = `section-${title.toLowerCase().replaceAll(' ', '-')}`
   return (
     <Stack gap="sm" component="section" aria-labelledby={headingId}>
@@ -112,7 +128,7 @@ function RecipeSection({ title, count, recipes }: { title: string; count: number
       </Group>
       <Box style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
         {recipes.map((recipe) => (
-          <RecipeCard key={recipe.id} recipe={recipe} />
+          <RecipeCard key={recipe.id} recipe={recipe} onOpen={onOpen} />
         ))}
       </Box>
     </Stack>

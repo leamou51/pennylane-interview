@@ -1,15 +1,16 @@
-import { Badge, Card, Group, Rating, Stack, Text, Title } from '@mantine/core'
+import { Badge, Card, Group, Rating, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import type { RecipeCard as Recipe } from './api.ts'
 import { formatDuration, formatRating, otherItemsLabel } from './format.ts'
 import { RecipeImage } from './RecipeImage.tsx'
 
 const WRAPPING_BADGE = { root: { height: 'auto', paddingBlock: 3 }, label: { whiteSpace: 'normal' as const } }
 
-export function RecipeCard({ recipe }: { recipe: Recipe }) {
+export function RecipeCard({ recipe, onOpen }: { recipe: Recipe; onOpen: (recipe: Recipe) => void }) {
   const rating = formatRating(recipe.rating)
 
   return (
     <Card withBorder shadow="xs" radius="md" padding={0} component="article" aria-label={recipe.title}>
+      <UnstyledButton onClick={() => onOpen(recipe)} aria-label={`View ${recipe.title}`} h="100%" style={{ display: 'block' }}>
       <Card.Section>
         <RecipeImage src={recipe.image_url} height={150} />
       </Card.Section>
@@ -51,6 +52,7 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
           </Group>
         )}
       </Stack>
+      </UnstyledButton>
     </Card>
   )
 }

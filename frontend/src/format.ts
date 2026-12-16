@@ -16,3 +16,7 @@ export function formatRating(rating: number) {
 export function otherItemsLabel(count: number) {
   return `+${count} other ${count === 1 ? 'item' : 'items'}`
 }
+
+export function missingLabel(count: number) {
+  return count === 0 ? 'Ready to cook' : `Missing ${count} ${count === 1 ? 'ingredient' : 'ingredients'}`
+}
