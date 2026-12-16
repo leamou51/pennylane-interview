@@ -190,9 +190,9 @@ Plain JSON serialization in controllers (or dedicated objects), with no addition
 
 ### D8. Front end
 
-A single page: a "My ingredients" column (Mantine autocomplete, removable pills, quick add, pantry basics switch) and a results list in sections titled by number of missing ingredients, with "Show more". Details open in a modal (full screen on mobile) to keep the results state. State lives in React hooks; ingredient search is debounced; suggestions are recomputed whenever the list or the switch changes. A placeholder image is shown when loading fails. Responsive layout through Mantine components, with no custom theme beyond the primary color.
+A single page with two screens, following the mockups. A home screen, centered, where the user builds their list in a "My ingredients" panel (Mantine combobox with removable pills, "Clear all", quick add, pantry basics switch), then clicks "Show recipes". A results screen, with the same panel in a column next to a results list in sections titled by number of missing ingredients, with "Show more". Ingredient names are shown as they are in the vocabulary (lowercase, singular). Details open in a modal (full screen on mobile) to keep the results state. State lives in React hooks; API requests go through TanStack Query (React Query), which cancels outdated requests, keeps results in cache (they only change at import) and will handle "Show more" pagination; ingredient search is debounced; suggestions are recomputed whenever the list or the switch changes. A placeholder image is shown when loading fails. Responsive layout through Mantine components, with no custom theme beyond the primary color.
 
-*Alternatives:* a router with a dedicated details page (useful for sharing a link, not required); a state management or request caching library (unnecessary at this scale).
+*Alternatives:* a router with a dedicated details page (useful for sharing a link, not required); a state management library (unnecessary at this scale); plain `fetch` in custom hooks, workable for the autocomplete alone but which would mean hand-writing cancellation, loading and error states, and page accumulation for the suggestions (about 10 kB gzipped saved).
 
 ### D9. Deployment as the last step
 

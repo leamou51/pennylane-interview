@@ -1,33 +1,51 @@
-import { Badge, Container, Group, Text, Title } from '@mantine/core'
-import { useEffect, useState } from 'react'
-
-type ApiStatus = 'checking' | 'ok' | 'unreachable'
+import { AppShell, Container, Group, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { useState } from 'react'
+import type { Ingredient } from './api.ts'
+import { IngredientsPanel } from './IngredientsPanel.tsx'
 
 function App() {
-  const [apiStatus, setApiStatus] = useState<ApiStatus>('checking')
+  const [ingredients, setIngredients] = useState<Ingredient[]>([])
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((response) => setApiStatus(response.ok ? 'ok' : 'unreachable'))
-      .catch(() => setApiStatus('unreachable'))
-  }, [])
+  const addIngredient = (ingredient: Ingredient) =>
+    setIngredients((current) =>
+      current.some((existing) => existing.id === ingredient.id) ? current : [...current, ingredient],
+    )
+  const removeIngredient = (ingredient: Ingredient) =>
+    setIngredients((current) => current.filter((existing) => existing.id !== ingredient.id))
 
   return (
-    <Container size="md" py="xl">
-      <Title order={1}>It's dinner time!</Title>
-      <Text c="dimmed" mt="xs">
-        Find recipes you can cook with what you have at home.
-      </Text>
-      <Group mt="lg" gap="xs">
-        <Text size="sm">API:</Text>
-        <Badge
-          color={apiStatus === 'ok' ? 'green' : apiStatus === 'checking' ? 'gray' : 'red'}
-          data-testid="api-status"
-        >
-          {apiStatus}
-        </Badge>
-      </Group>
-    </Container>
+    <AppShell header={{ height: 60 }} bg="gray.0">
+      <AppShell.Header px="lg">
+        <Group h="100%" gap="sm">
+          <ThemeIcon size={32} radius="md" aria-hidden>
+            🍲
+          </ThemeIcon>
+          <Text fw={700} size="lg">
+            It's dinner time!
+          </Text>
+        </Group>
+      </AppShell.Header>
+      <AppShell.Main>
+        <Container size={680} py={72}>
+          <Stack gap="xl">
+            <Stack gap="xs" ta="center">
+              <Title order={1}>What's in your fridge?</Title>
+              <Text size="lg" c="dimmed">
+                Add what you have. We'll find recipes you can cook now, or with just one more thing.
+              </Text>
+            </Stack>
+            <Paper withBorder shadow="xs" radius="md" p="lg">
+              <IngredientsPanel
+                ingredients={ingredients}
+                onAdd={addIngredient}
+                onRemove={removeIngredient}
+                onClear={() => setIngredients([])}
+              />
+            </Paper>
+          </Stack>
+        </Container>
+      </AppShell.Main>
+    </AppShell>
   )
 }
 
