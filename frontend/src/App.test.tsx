@@ -19,6 +19,7 @@ const VOCABULARY = [
   { id: 12, name: 'garlic' },
   { id: 13, name: 'cheddar cheese' },
   { id: 14, name: 'yeast' },
+  { id: 15, name: 'milk' },
 ]
 
 function mockIngredientSearch() {
@@ -159,21 +160,22 @@ describe('Quick add', () => {
   it('stops offering an ingredient added through the autocomplete, and offers it again once removed', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
-    await screen.findByRole('button', { name: 'garlic' })
+    await screen.findByRole('button', { name: 'rice' })
 
-    await addIngredient(user, 'garl', 'garlic')
-    expect(screen.queryByRole('button', { name: 'garlic' })).not.toBeInTheDocument()
+    await addIngredient(user, 'rice', 'rice')
+    expect(screen.queryByRole('button', { name: 'rice' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Remove garlic' }))
-    expect(screen.getByRole('button', { name: 'garlic' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Remove rice' }))
+    expect(screen.getByRole('button', { name: 'rice' })).toBeVisible()
   })
 
   it('offers the whole fixed list on first visit', async () => {
     renderWithProviders(<App />)
 
-    for (const name of ['egg', 'chicken', 'rice', 'pasta', 'tomato', 'potato', 'onion', 'garlic', 'cheddar cheese', 'yeast']) {
+    for (const name of ['egg', 'milk', 'chicken breast', 'tomato', 'pasta', 'rice']) {
       expect(await screen.findByRole('button', { name })).toBeVisible()
     }
+    expect(screen.queryByRole('button', { name: 'onion' })).not.toBeInTheDocument()
   })
 })
 

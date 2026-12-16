@@ -54,6 +54,16 @@ RSpec.describe RecipeImporter do
     expect(result.line_count).to eq(recipes.sum { |recipe| recipe["ingredients"].size })
   end
 
+  it "deletes the ingredients removed from the vocabulary" do
+    described_class.new(recipes:, vocabulary: vocabulary + [ { "name" => "durian", "pantry" => false } ]).call
+    expect(Ingredient.exists?(name: "durian")).to be(true)
+
+    importer.call
+
+    expect(Ingredient.exists?(name: "durian")).to be(false)
+    expect(Ingredient.count).to eq(vocabulary.size)
+  end
+
   it "loads the vocabulary with its pantry flags" do
     importer.call
 

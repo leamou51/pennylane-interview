@@ -35,8 +35,10 @@ class RecipeImporter
 
   def call
     ApplicationRecord.transaction do
-      linker = IngredientLinker.from_terms(terms(upsert_ingredients))
+      ids_by_name = upsert_ingredients
+      linker = IngredientLinker.from_terms(terms(ids_by_name))
       Recipe.delete_all
+      Ingredient.where.not(id: ids_by_name.values).delete_all
 
       recipe_rows = []
       line_rows = []
