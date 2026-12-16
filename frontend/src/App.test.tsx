@@ -10,6 +10,15 @@ const VOCABULARY = [
   { id: 3, name: 'potato' },
   { id: 4, name: 'bacon' },
   { id: 5, name: 'egg' },
+  { id: 6, name: 'eggplant' },
+  { id: 7, name: 'chicken' },
+  { id: 8, name: 'chicken breast' },
+  { id: 9, name: 'rice' },
+  { id: 10, name: 'pasta' },
+  { id: 11, name: 'onion' },
+  { id: 12, name: 'garlic' },
+  { id: 13, name: 'cheddar cheese' },
+  { id: 14, name: 'yeast' },
 ]
 
 function mockIngredientSearch() {
@@ -23,6 +32,9 @@ function mockIngredientSearch() {
 const input = () => screen.getByLabelText('My ingredients')
 const pillNames = () =>
   screen.queryAllByRole('button', { name: /^Remove / }).map((button) => button.getAttribute('aria-label')?.replace('Remove ', ''))
+
+const searchCalls = (fetchMock: ReturnType<typeof mockIngredientSearch>, query: string) =>
+  fetchMock.mock.calls.filter(([url]) => url === `/api/ingredients?q=${encodeURIComponent(query)}`)
 
 async function addIngredient(user: ReturnType<typeof userEvent.setup>, typed: string, option: string) {
   await user.type(input(), typed)
@@ -56,18 +68,18 @@ describe('My ingredients panel', () => {
     await screen.findByRole('option', { name: 'tomato' })
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['tomato', 'tomato sauce'])
 
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock).toHaveBeenCalledWith('/api/ingredients?q=tomato', expect.anything())
+    expect(searchCalls(fetchMock, 'tomato')).toHaveLength(1)
+    expect(searchCalls(fetchMock, 'tom')).toHaveLength(0)
   })
 
   it('reuses a search already made instead of requesting it again', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
 
-    await addIngredient(user, 'egg', 'egg')
-    await addIngredient(user, 'egg', 'egg')
+    await addIngredient(user, 'bacon', 'bacon')
+    await addIngredient(user, 'bacon', 'bacon')
 
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(searchCalls(fetchMock, 'bacon')).toHaveLength(1)
   })
 
   it('does not duplicate an ingredient already in the list', async () => {
@@ -124,5 +136,68 @@ describe('My ingredients panel', () => {
     await user.type(input(), 'egg')
 
     expect(await screen.findByText('Ingredient search is unavailable. Please try again.')).toBeVisible()
+  })
+})
+
+describe('Quick add', () => {
+  beforeEach(() => {
+    mockIngredientSearch()
+  })
+
+  it('adds a common ingredient in one click and stops offering it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    expect(await screen.findByText('Not sure where to start? Pick a few')).toBeVisible()
+
+    await user.click(await screen.findByRole('button', { name: 'egg' }))
+
+    expect(pillNames()).toEqual(['egg'])
+    expect(screen.queryByRole('button', { name: 'egg' })).not.toBeInTheDocument()
+    expect(screen.getByText('Quick add')).toBeVisible()
+  })
+
+  it('stops offering an ingredient added through the autocomplete, and offers it again once removed', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    await screen.findByRole('button', { name: 'garlic' })
+
+    await addIngredient(user, 'garl', 'garlic')
+    expect(screen.queryByRole('button', { name: 'garlic' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Remove garlic' }))
+    expect(screen.getByRole('button', { name: 'garlic' })).toBeVisible()
+  })
+
+  it('offers the whole fixed list on first visit', async () => {
+    renderWithProviders(<App />)
+
+    for (const name of ['egg', 'chicken', 'rice', 'pasta', 'tomato', 'potato', 'onion', 'garlic', 'cheddar cheese', 'yeast']) {
+      expect(await screen.findByRole('button', { name })).toBeVisible()
+    }
+  })
+})
+
+describe('Pantry basics switch', () => {
+  beforeEach(() => {
+    mockIngredientSearch()
+  })
+
+  it('is on by default and lists what it covers', () => {
+    renderWithProviders(<App />)
+
+    expect(screen.getByRole('switch', { name: /I have the pantry basics/ })).toBeChecked()
+    expect(screen.getByText(/Salt, pepper and spices, oil, butter, flour, sugar and water/)).toBeVisible()
+  })
+
+  it('is on again after a reload', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(<App />)
+    await user.click(screen.getByRole('switch', { name: /I have the pantry basics/ }))
+    expect(screen.getByRole('switch', { name: /I have the pantry basics/ })).not.toBeChecked()
+
+    unmount()
+    renderWithProviders(<App />)
+
+    expect(screen.getByRole('switch', { name: /I have the pantry basics/ })).toBeChecked()
   })
 })

@@ -2,9 +2,12 @@ import { AppShell, Container, Group, Paper, Stack, Text, ThemeIcon, Title } from
 import { useState } from 'react'
 import type { Ingredient } from './api.ts'
 import { IngredientsPanel } from './IngredientsPanel.tsx'
+import { PantrySwitch } from './PantrySwitch.tsx'
+import { QuickAdd } from './QuickAdd.tsx'
 
 function App() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
+  const [pantry, setPantry] = useState(true)
 
   const addIngredient = (ingredient: Ingredient) =>
     setIngredients((current) =>
@@ -35,12 +38,16 @@ function App() {
               </Text>
             </Stack>
             <Paper withBorder shadow="xs" radius="md" p="lg">
-              <IngredientsPanel
-                ingredients={ingredients}
-                onAdd={addIngredient}
-                onRemove={removeIngredient}
-                onClear={() => setIngredients([])}
-              />
+              <Stack gap="lg">
+                <IngredientsPanel
+                  ingredients={ingredients}
+                  onAdd={addIngredient}
+                  onRemove={removeIngredient}
+                  onClear={() => setIngredients([])}
+                />
+                <QuickAdd ingredients={ingredients} onAdd={addIngredient} />
+                <PantrySwitch checked={pantry} onChange={setPantry} />
+              </Stack>
             </Paper>
           </Stack>
         </Container>
