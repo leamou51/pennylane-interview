@@ -23,16 +23,25 @@ const VOCABULARY = [
   { id: 15, name: 'milk', aliases: [] as string[] },
 ]
 
+function jsonResponse(body: unknown) {
+  return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
+}
+
 function mockIngredientSearch() {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-    const query = new URL(String(input), 'http://localhost').searchParams.get('q') ?? ''
+    const url = new URL(String(input), 'http://localhost')
+    if (url.pathname === '/api/recipes') {
+      const total = url.searchParams.get('pantry') === 'true' ? 3 : 1
+      return jsonResponse({ recipes: [], counts: { 0: total, 1: 0, 2: 0 }, total, page: 1 })
+    }
+    const query = url.searchParams.get('q') ?? ''
     const text = query.toLowerCase()
     const results = VOCABULARY.flatMap(({ id, name, aliases }): IngredientMatch[] => {
       if (name.includes(text)) return [{ id, name, matched_alias: null }]
       const alias = aliases.find((candidate) => candidate.includes(text))
       return alias ? [{ id, name, matched_alias: alias }] : []
     })
-    return new Response(JSON.stringify(results), { headers: { 'Content-Type': 'application/json' } })
+    return jsonResponse(results)
   })
 }
 
@@ -42,6 +51,9 @@ const pillNames = () =>
 
 const searchCalls = (fetchMock: ReturnType<typeof mockIngredientSearch>, query: string) =>
   fetchMock.mock.calls.filter(([url]) => url === `/api/ingredients?q=${encodeURIComponent(query)}`)
+
+const recipeCalls = (fetchMock: ReturnType<typeof mockIngredientSearch>) =>
+  fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith('/api/recipes'))
 
 async function addIngredient(user: ReturnType<typeof userEvent.setup>, typed: string, option: string) {
   await user.type(input(), typed)
@@ -217,5 +229,60 @@ describe('Pantry basics switch', () => {
     renderWithProviders(<App />)
 
     expect(screen.getByRole('switch', { name: /I have the pantry basics/ })).toBeChecked()
+  })
+})
+
+describe('Show recipes', () => {
+  let fetchMock: ReturnType<typeof mockIngredientSearch>
+
+  beforeEach(() => {
+    fetchMock = mockIngredientSearch()
+  })
+
+  it('invites the user to add an ingredient on first visit, without requesting recipes', async () => {
+    renderWithProviders(<App />)
+    await screen.findByRole('button', { name: 'egg' })
+
+    expect(screen.getByRole('button', { name: 'Show recipes' })).toBeDisabled()
+    expect(screen.getByText('Add at least one ingredient to see recipes.')).toBeVisible()
+    expect(recipeCalls(fetchMock)).toEqual([])
+  })
+
+  it('counts the recipes for the list and the pantry switch', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await user.click(await screen.findByRole('button', { name: 'egg' }))
+    expect(await screen.findByRole('button', { name: 'Show 3 recipes' })).toBeEnabled()
+    expect(recipeCalls(fetchMock)).toEqual(['/api/recipes?ingredient_ids%5B%5D=5&pantry=true&page=1'])
+
+    await user.click(screen.getByRole('switch', { name: /I have the pantry basics/ }))
+    expect(await screen.findByRole('button', { name: 'Show 1 recipe' })).toBeEnabled()
+    expect(recipeCalls(fetchMock)).toContain('/api/recipes?ingredient_ids%5B%5D=5&pantry=false&page=1')
+  })
+
+  it('sends no recipe request once the list is cleared', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    await user.click(await screen.findByRole('button', { name: 'egg' }))
+    await screen.findByRole('button', { name: 'Show 3 recipes' })
+    const callsBefore = recipeCalls(fetchMock).length
+
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
+    await user.click(screen.getByRole('switch', { name: /I have the pantry basics/ }))
+
+    expect(screen.getByRole('button', { name: 'Show recipes' })).toBeDisabled()
+    expect(recipeCalls(fetchMock)).toHaveLength(callsBefore)
+  })
+
+  it('opens the results screen', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    await user.click(await screen.findByRole('button', { name: 'egg' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Show 3 recipes' }))
+
+    expect(screen.getByRole('heading', { name: '3 recipes for your ingredients' })).toBeVisible()
+    expect(pillNames()).toEqual(['egg'])
   })
 })

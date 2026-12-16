@@ -12,3 +12,37 @@ export async function searchIngredients(query: string, signal?: AbortSignal): Pr
   if (!response.ok) throw new Error(`Ingredient search failed with status ${response.status}`)
   return response.json()
 }
+
+export type MissingCounts = Record<'0' | '1' | '2', number>
+
+export type RecipeCard = {
+  id: number
+  title: string
+  image_url: string | null
+  rating: number
+  total_time: number | null
+  raw_category: string | null
+  missing_count: number
+  missing: string[]
+  other_count: number
+}
+
+export type RecipeSuggestions = {
+  recipes: RecipeCard[]
+  counts: MissingCounts
+  total: number
+  page: number
+}
+
+export async function fetchRecipeSuggestions(
+  { ingredientIds, pantry, page }: { ingredientIds: number[]; pantry: boolean; page: number },
+  signal?: AbortSignal,
+): Promise<RecipeSuggestions> {
+  const params = new URLSearchParams()
+  for (const id of ingredientIds) params.append('ingredient_ids[]', String(id))
+  params.set('pantry', String(pantry))
+  params.set('page', String(page))
+  const response = await fetch(`/api/recipes?${params}`, { signal })
+  if (!response.ok) throw new Error(`Recipe suggestions failed with status ${response.status}`)
+  return response.json()
+}
