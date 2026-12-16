@@ -66,7 +66,7 @@ image_url
 - `raw_category` stores the dataset category as provided (empty → `NULL`). It is only displayed. The name leaves room for a normalized `category` taken from a closed set of values (bonus, D10), with `raw_category` remaining the untouched source.
 - `total_time` is stored (computed at import) to simplify a future time filter or sort. It is `NULL` when `prep_time` and `cook_time` are both 0, otherwise their sum. `prep_time` and `cook_time` keep the dataset values, since a single 0 can be genuine (no-cook recipe). `NULL` rather than 0 for "unknown": Postgres sorts `NULL` last in ascending order and `total_time <= 15` excludes it, so a time sort or filter needs no special case, whereas 0 would put unknown recipes first and inside every time filter.
 - No popularity column on `ingredients` (such as `recipes_count`): it would denormalize data that must be maintained whenever recipes are added or removed, and would make ingredients depend on recipes. Autocomplete ranking relies on text relevance (D6) and quick add on a fixed front-end list.
-- Aliases are not stored in the database: they are only used during import.
+- Aliases are stored in an `aliases` string array on `ingredients`, loaded at import: the autocomplete searches them (D6). An array rather than a separate table: aliases are only read with their ingredient, and the search unnests them on about 600 rows.
 
 *Alternatives:* raw lines as `text[]` on `recipes` plus a separate join table (two sources for the same information); a many-to-many line-to-ingredients join table (handles "salt and pepper", but such lines are almost always basics or "A or B" alternatives; the added complexity is not justified).
 
@@ -159,18 +159,28 @@ LIMIT 20 OFFSET :offset;
 ### D6. Ingredient search: `ILIKE` + `word_similarity`
 
 ```sql
-SELECT id, name FROM ingredients
-WHERE name ILIKE '%' || :q || '%'
-   OR (length(:q) >= 4 AND :q <% name)
-ORDER BY (name ILIKE :q || '%') DESC,
-         (name ILIKE '%' || :q || '%') DESC,
-         :q <<-> name,
+WITH terms AS (
+  SELECT id, name AS term, FALSE AS is_alias FROM ingredients
+  UNION ALL
+  SELECT id, alias, TRUE FROM ingredients CROSS JOIN LATERAL unnest(aliases) AS alias
+),
+matches AS (
+  SELECT DISTINCT ON (id) id, CASE WHEN is_alias THEN term END AS matched_alias,
+         term ILIKE :q || '%' AS starts_with, term ILIKE '%' || :q || '%' AS contains, :q <<-> term AS distance
+  FROM terms
+  WHERE term ILIKE '%' || :q || '%' OR (length(:q) >= 4 AND :q <% term)
+  ORDER BY id, starts_with DESC, contains DESC, distance, is_alias, length(term)
+)
+SELECT ingredients.*, matched_alias FROM matches JOIN ingredients USING (id)
+ORDER BY starts_with DESC, contains DESC, distance,
          (SELECT count(*) FROM recipe_ingredients ri WHERE ri.ingredient_id = ingredients.id) DESC,
          length(name), name
 LIMIT 10;
 ```
 
-Names containing the input come before names found only by similarity, which `<<->` alone does not guarantee for a partial word. Equally close names are then ranked by the number of recipe lines using them: 29 names contain "chee", all equally close, and ranking by length would keep the 10 shortest and leave out "cheddar cheese" (772 lines); by usage, "chee" gives cheese, parmesan, cheddar, mozzarella, cream cheese… The count runs only on the filtered candidates through the index on `recipe_ingredients.ingredient_id`: measured at about 2–4 ms against 1.5–2.5 ms by length, on the full import. Length, then name, settle the remaining ties (for example before any import, when every count is 0).
+The search covers names and aliases: "spaghetti" finds "pasta", "scallion" finds "green onion". Each ingredient is kept once, with its best matching term (the name wins over an alias that matches as well), and the response gives the alias that matched so the interface can show "pasta (spaghetti)". Measured at 7–13 ms per call from Rails on the full import.
+
+Terms containing the input come before terms found only by similarity, which `<<->` alone does not guarantee for a partial word. Equally close names are then ranked by the number of recipe lines using them: 29 names contain "chee", all equally close, and ranking by length would keep the 10 shortest and leave out "cheddar cheese" (772 lines); by usage, "chee" gives cheese, parmesan, cheddar, mozzarella, cream cheese… The count runs only on the filtered candidates through the index on `recipe_ingredients.ingredient_id`: measured at about 2–4 ms against 1.5–2.5 ms by length, on the full import. Length, then name, settle the remaining ties (for example before any import, when every count is 0).
 
 `word_similarity` compares the input with the closest portion of the name (suited to short input against multi-word names), unlike `similarity`, which penalizes long names. Threshold `pg_trgm.word_similarity_threshold = 0.5`, set with `SET LOCAL` for the query. The GIN trigram index serves both `ILIKE '%…%'` and `<%`. A trial on a sample gives: "tomatoe" → tomato (0.75), "chedar" → cheddar cheese (0.71, other cheeses at 0.43), "mozarela" → mozzarella cheese (0.55); "to" would surface "potato" (0.33), hence the 4-character minimum.
 
@@ -182,7 +192,7 @@ The threshold was validated on the full vocabulary and import with 30 common typ
 
 | Endpoint | Parameters | Response |
 |---|---|---|
-| `GET /api/ingredients` | `q` | `[{id, name}]` (10 max) |
+| `GET /api/ingredients` | `q` | `[{id, name, matched_alias}]` (10 max; `matched_alias` is `null` when the name matched) |
 | `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, raw_category, missing_count, missing: [names], other_count}], counts: {"0": n, "1": n, "2": n}, total, page}` |
 | `GET /api/recipes/:id` | `ingredient_ids[]`, `pantry` | recipe + `ingredients: [{text, status: have|missing|pantry|other}]` + `have_count`, `known_count`; 404 if not found |
 
@@ -216,7 +226,7 @@ Not part of the MVP. Documented because "It's dinner time!" makes a "main dishes
 - [Unlinked lines are ignored: a recipe can be "ready" while requiring a product missing from the vocabulary] → the card shows "+N other item(s)" and the details show these lines as "other"; the coverage report guides vocabulary enrichment.
 - [An "A and B" line is linked to a single ingredient] → mostly basics ("salt and pepper") or alternatives ("butter or margarine"), with no effect on missing counts; documented limitation.
 - [Merging substitutable ingredients: less precision] → deliberate choice in favor of "what can I cook tonight"; explicit, documented curation rule.
-- [Approximate search: letter swaps ("onoin") are poorly tolerated, aliases are not searched] → limitations documented in the README.
+- [Approximate search: letter swaps ("onoin") are poorly tolerated] → limitation documented in the README.
 - [Similarity threshold tuned on a sample] → validate against the real vocabulary with a set of common typos before settling on it.
 - [Trigram index probably unused by the planner on ~500 rows] → accepted: it reflects intent and holds if the vocabulary grows.
 - [External images unavailable] → placeholder visual; check a sample of URLs early.

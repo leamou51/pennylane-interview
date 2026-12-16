@@ -1,31 +1,37 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { IngredientMatch } from './api.ts'
 import App from './App.tsx'
 import { renderWithProviders } from './test/render.tsx'
 
 const VOCABULARY = [
-  { id: 1, name: 'tomato' },
-  { id: 2, name: 'tomato sauce' },
-  { id: 3, name: 'potato' },
-  { id: 4, name: 'bacon' },
-  { id: 5, name: 'egg' },
-  { id: 6, name: 'eggplant' },
-  { id: 7, name: 'chicken' },
-  { id: 8, name: 'chicken breast' },
-  { id: 9, name: 'rice' },
-  { id: 10, name: 'pasta' },
-  { id: 11, name: 'onion' },
-  { id: 12, name: 'garlic' },
-  { id: 13, name: 'cheddar cheese' },
-  { id: 14, name: 'yeast' },
-  { id: 15, name: 'milk' },
+  { id: 1, name: 'tomato', aliases: [] as string[] },
+  { id: 2, name: 'tomato sauce', aliases: [] as string[] },
+  { id: 3, name: 'potato', aliases: [] as string[] },
+  { id: 4, name: 'bacon', aliases: [] as string[] },
+  { id: 5, name: 'egg', aliases: [] as string[] },
+  { id: 6, name: 'eggplant', aliases: [] as string[] },
+  { id: 7, name: 'chicken', aliases: [] as string[] },
+  { id: 8, name: 'chicken breast', aliases: [] as string[] },
+  { id: 9, name: 'rice', aliases: [] as string[] },
+  { id: 10, name: 'pasta', aliases: ['spaghetti', 'penne'] },
+  { id: 11, name: 'onion', aliases: [] as string[] },
+  { id: 12, name: 'garlic', aliases: [] as string[] },
+  { id: 13, name: 'cheddar cheese', aliases: [] as string[] },
+  { id: 14, name: 'yeast', aliases: [] as string[] },
+  { id: 15, name: 'milk', aliases: [] as string[] },
 ]
 
 function mockIngredientSearch() {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const query = new URL(String(input), 'http://localhost').searchParams.get('q') ?? ''
-    const results = VOCABULARY.filter((ingredient) => ingredient.name.includes(query.toLowerCase()))
+    const text = query.toLowerCase()
+    const results = VOCABULARY.flatMap(({ id, name, aliases }): IngredientMatch[] => {
+      if (name.includes(text)) return [{ id, name, matched_alias: null }]
+      const alias = aliases.find((candidate) => candidate.includes(text))
+      return alias ? [{ id, name, matched_alias: alias }] : []
+    })
     return new Response(JSON.stringify(results), { headers: { 'Content-Type': 'application/json' } })
   })
 }
@@ -81,6 +87,16 @@ describe('My ingredients panel', () => {
     await addIngredient(user, 'bacon', 'bacon')
 
     expect(searchCalls(fetchMock, 'bacon')).toHaveLength(1)
+  })
+
+  it('shows the alias that matched and adds the ingredient under its name', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await user.type(input(), 'spag')
+    await user.click(await screen.findByRole('option', { name: 'pasta (spaghetti)' }))
+
+    expect(pillNames()).toEqual(['pasta'])
   })
 
   it('does not duplicate an ingredient already in the list', async () => {

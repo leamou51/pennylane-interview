@@ -3,6 +3,8 @@ import { useState } from 'react'
 import type { Ingredient } from './api.ts'
 import { useIngredientSearch } from './useIngredientSearch.ts'
 
+const MATCH_STYLES = { backgroundColor: 'transparent', color: 'inherit', fontWeight: 700 }
+
 type IngredientsPanelProps = {
   ingredients: Ingredient[]
   onAdd: (ingredient: Ingredient) => void
@@ -16,8 +18,8 @@ export function IngredientsPanel({ ingredients, onAdd, onRemove, onClear }: Ingr
   const { query, results, noMatch, failed } = useIngredientSearch(input)
 
   const selectOption = (value: string) => {
-    const ingredient = results.find((result) => String(result.id) === value)
-    if (ingredient) onAdd(ingredient)
+    const match = results.find((result) => String(result.id) === value)
+    if (match) onAdd({ id: match.id, name: match.name })
     setInput('')
     combobox.closeDropdown()
   }
@@ -67,15 +69,18 @@ export function IngredientsPanel({ ingredients, onAdd, onRemove, onClear }: Ingr
         </Combobox.DropdownTarget>
         <Combobox.Dropdown hidden={query === '' || (results.length === 0 && !noMatch && !failed)}>
           <Combobox.Options aria-label="Matching ingredients">
-            {results.map((ingredient) => (
-              <Combobox.Option key={ingredient.id} value={String(ingredient.id)}>
-                <Highlight
-                  highlight={query}
-                  size="sm"
-                  highlightStyles={{ backgroundColor: 'transparent', color: 'inherit', fontWeight: 700 }}
-                >
-                  {ingredient.name}
-                </Highlight>
+            {results.map((match) => (
+              <Combobox.Option key={match.id} value={String(match.id)}>
+                <Group gap={6} wrap="nowrap">
+                  <Highlight highlight={query} size="sm" highlightStyles={MATCH_STYLES}>
+                    {match.name}
+                  </Highlight>
+                  {match.matched_alias && (
+                    <Highlight highlight={query} size="sm" c="dimmed" highlightStyles={MATCH_STYLES}>
+                      {`(${match.matched_alias})`}
+                    </Highlight>
+                  )}
+                </Group>
               </Combobox.Option>
             ))}
             {noMatch && (

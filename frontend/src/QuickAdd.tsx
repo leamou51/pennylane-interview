@@ -27,9 +27,9 @@ export function QuickAdd({ ingredients, onAdd }: QuickAddProps) {
   if (searches.some((search) => search.isPending)) return null
 
   const offered = QUICK_ADD_NAMES.flatMap((name, index) => {
-    const ingredient = searches[index].data?.find((result) => result.name === name)
-    if (!ingredient || ingredients.some((existing) => existing.id === ingredient.id)) return []
-    return [ingredient]
+    const match = searches[index].data?.find((result) => result.name === name)
+    if (!match || ingredients.some((existing) => existing.id === match.id)) return []
+    return [{ id: match.id, name: match.name }]
   })
 
   if (offered.length === 0) return null

@@ -15,12 +15,12 @@
 - README: 2 to 3 user stories, technical choices, accepted limitations, use of AI tools.
 - Online deployment, done as the last step.
 
-Out of MVP scope (bonus if time allows): total time filter, sort selection, "Got yeast? +N recipes" suggestion, filter loosening suggestions, local persistence of ingredients, normalized recipe category (breakfast, starter, main, side, dessert, bread, other) with a category filter (see design D10). Excluded: user accounts, ingredient hierarchy, quantities, alias search in autocomplete.
+Out of MVP scope (bonus if time allows): total time filter, sort selection, "Got yeast? +N recipes" suggestion, filter loosening suggestions, local persistence of ingredients, normalized recipe category (breakfast, starter, main, side, dessert, bread, other) with a category filter (see design D10). Excluded: user accounts, ingredient hierarchy, quantities.
 
 ## Capabilities
 
 ### New Capabilities
-- `ingredient-catalog`: canonical ingredient vocabulary (name, aliases, pantry basic) and ingredient search by name, exact and approximate.
+- `ingredient-catalog`: canonical ingredient vocabulary (name, aliases, pantry basic) and ingredient search by name or alias, exact and approximate.
 - `recipe-catalog`: idempotent import of the dataset's recipes and linking of each raw ingredient line to a canonical ingredient, with a coverage report.
 - `ingredient-selection`: how the user builds their ingredient list (autocomplete, quick add, removal, pantry basics).
 - `recipe-suggestions`: computing the recipes the user can make from their ingredients, ranked by missing ingredients then rating, with pagination and counts per number of missing ingredients.

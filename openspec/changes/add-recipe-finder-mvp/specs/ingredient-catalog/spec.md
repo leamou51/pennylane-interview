@@ -32,12 +32,16 @@ The vocabulary SHALL flag as pantry basics: salt, pepper, dried spices and herbs
 - **WHEN** the ingredients "sesame oil", "bread flour" or "confectioners sugar" are looked up
 - **THEN** none of them is flagged as a pantry basic
 
-### Requirement: Ingredient search by name
-The system SHALL expose an ingredient search by name that returns at most 10 ingredients (identifier and name) whose name contains the search text, case-insensitively.
+### Requirement: Ingredient search by name or alias
+The system SHALL expose an ingredient search that returns at most 10 ingredients (identifier, name, and the alias that matched, if any) whose name or one of whose aliases contains the search text, case-insensitively. Each ingredient appears at most once.
 
 #### Scenario: Partial match
 - **WHEN** the user searches for "chee"
 - **THEN** the results include "cheddar cheese" and "cream cheese"
+
+#### Scenario: Alias match
+- **WHEN** the user searches for "spaghetti" and "spaghetti" is an alias of "pasta"
+- **THEN** the results include "pasta", with "spaghetti" as the matched alias
 
 #### Scenario: No match
 - **WHEN** the user searches for "durian"
@@ -48,7 +52,7 @@ The system SHALL expose an ingredient search by name that returns at most 10 ing
 - **THEN** it returns an empty list
 
 ### Requirement: Typo-tolerant search
-From 4 typed characters on, the search SHALL also return ingredients where part of the name is close enough to the search text (trigram similarity), so that a typo is tolerated.
+From 4 typed characters on, the search SHALL also return ingredients where part of the name or of an alias is close enough to the search text (trigram similarity), so that a typo is tolerated.
 
 #### Scenario: Extra letter
 - **WHEN** the user searches for "tomatoe"
@@ -60,10 +64,10 @@ From 4 typed characters on, the search SHALL also return ingredients where part 
 
 #### Scenario: Short input
 - **WHEN** the user searches for "to"
-- **THEN** only ingredients whose name contains "to" are returned
+- **THEN** only ingredients whose name or an alias contains "to" are returned
 
 ### Requirement: Search result ranking
-Search results SHALL be ranked first by names starting with the search text, then by names containing it, then by decreasing closeness to the search text, then by decreasing number of recipe lines using the ingredient, then by increasing name length.
+Search results SHALL be ranked on each ingredient's best matching name or alias: first by terms starting with the search text, then by terms containing it, then by decreasing closeness to the search text, then by decreasing number of recipe lines using the ingredient, then by increasing name length.
 
 #### Scenario: Prefix first
 - **WHEN** the user searches for "onion"
