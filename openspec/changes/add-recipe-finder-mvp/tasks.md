@@ -42,7 +42,7 @@
 
 - [x] 8.1 Build the "My ingredients" panel: API-backed debounced autocomplete, removable pills, "clear all", "no ingredient matches" message; verify with component tests (or manually) the `ingredient-selection` spec scenarios
 - [x] 8.2 Add quick add (fixed list) and the pantry basics switch, on by default and not persisted; verify that an added ingredient disappears from quick add and that a reload turns the switch back on
-- [ ] 8.3 Show the first-visit state (no ingredients); verify that no recipe request is sent while the list is empty
+- [x] 8.3 Show the first-visit state (no ingredients); verify that no recipe request is sent while the list is empty
 
 ## 9. Interface: suggestions and details
 
