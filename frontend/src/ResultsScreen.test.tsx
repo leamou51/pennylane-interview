@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { RecipeCard } from './api.ts'
+import type { RecipeCard, RecipeDetails } from './api.ts'
 import { formatDuration, formatRating } from './format.ts'
 import { ResultsScreen } from './ResultsScreen.tsx'
 import { renderWithProviders } from './test/render.tsx'
@@ -34,6 +34,7 @@ function jsonResponse(body: unknown) {
 function mockRecipes(ranked: RecipeCard[]) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = new URL(String(input), 'http://localhost')
+    if (/^\/api\/recipes\/\d+$/.test(url.pathname)) return jsonResponse(DETAILS)
     const page = Number(url.searchParams.get('page'))
     const counts = { 0: 0, 1: 0, 2: 0 }
     for (const { missing_count: missingCount } of ranked) counts[missingCount as 0 | 1 | 2] += 1
@@ -42,6 +43,29 @@ function mockRecipes(ranked: RecipeCard[]) {
 }
 
 const EGG = [{ id: 5, name: 'egg' }]
+
+const DETAILS: RecipeDetails = {
+  id: 1,
+  title: 'Recipe 1',
+  image_url: null,
+  rating: 5,
+  raw_category: 'Breakfast Bread',
+  author: 'Jacqueline',
+  prep_time: 15,
+  cook_time: 45,
+  total_time: 60,
+  ingredients: [
+    { text: '2 (16 ounce) cans refrigerated biscuit dough', status: 'missing' },
+    { text: '6 slices turkey bacon, cut into small pieces', status: 'have' },
+    { text: '2 eggs', status: 'have' },
+    { text: '¼ cup skim milk', status: 'have' },
+    { text: '2 cups shredded sharp Cheddar cheese', status: 'have' },
+    { text: '½ teaspoon salt', status: 'pantry' },
+    { text: 'aluminum foil', status: 'other' },
+  ],
+  have_count: 4,
+  known_count: 5,
+}
 
 const cardTitles = () => screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'))
 
@@ -174,5 +198,91 @@ describe('No results', () => {
 
     await screen.findByRole('heading', { name: '9 recipes for your ingredients' })
     expect(screen.queryByText('No recipe matches your ingredients yet')).not.toBeInTheDocument()
+  })
+})
+
+describe('Recipe details modal', () => {
+  let fetchMock: ReturnType<typeof mockRecipes>
+
+  beforeEach(() => {
+    fetchMock = mockRecipes(RANKED)
+  })
+
+  async function openFirstRecipe(user: ReturnType<typeof userEvent.setup>) {
+    renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
+    await user.click(await screen.findByRole('button', { name: 'View Recipe 1' }))
+    return screen.findByRole('dialog', { name: 'Recipe 1' })
+  }
+
+  it('shows the recipe with every line in order and its status', async () => {
+    const user = userEvent.setup()
+    const dialog = await openFirstRecipe(user)
+
+    expect(await within(dialog).findByText('4 of 5 in your kitchen')).toBeVisible()
+    const lines = within(dialog).getAllByRole('listitem')
+    expect(lines.map((line) => line.querySelector('p')?.textContent)).toEqual(DETAILS.ingredients.map(({ text }) => text))
+    expect(lines.map((line) => line.dataset.status)).toEqual(['missing', 'have', 'have', 'have', 'have', 'pantry', 'other'])
+    expect(within(lines[0]).getByRole('img', { name: 'Missing' })).toBeInTheDocument()
+    expect(within(lines[0]).getByText('Missing')).toBeInTheDocument()
+    expect(within(lines[1]).getByRole('img', { name: 'You have it' })).toBeInTheDocument()
+    expect(within(lines[5]).getByText('Pantry')).toBeInTheDocument()
+    expect(within(lines[6]).getByText('Not checked')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/recipes/1?ingredient_ids%5B%5D=5&pantry=true', expect.anything())
+  })
+
+  it('shows the rating, category, author and times', async () => {
+    const user = userEvent.setup()
+    const dialog = await openFirstRecipe(user)
+
+    expect(await within(dialog).findByText('by Jacqueline')).toBeVisible()
+    expect(within(dialog).getByRole('heading', { level: 1, name: 'Recipe 1' })).toBeVisible()
+    expect(within(dialog).getByText('Ready to cook')).toBeVisible()
+    expect(within(dialog).getByRole('img', { name: 'Rated 4.5 out of 5' })).toBeInTheDocument()
+    expect(within(dialog).getByText('Breakfast Eggs')).toBeVisible()
+    expect(within(dialog).getByText('15 min')).toBeVisible()
+    expect(within(dialog).getByText('45 min')).toBeVisible()
+    expect(within(dialog).getByText('1 h')).toBeVisible()
+  })
+
+  it('keeps the loaded results when the modal is closed', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
+    await screen.findByRole('heading', { name: '176 recipes for your ingredients' })
+    await user.click(screen.getByRole('button', { name: 'Show more' }))
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40))
+    const listCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/recipes?')).length
+    const callsBefore = listCalls()
+
+    await user.click(screen.getByRole('button', { name: `View ${RANKED[29].title}` }))
+    const dialog = await screen.findByRole('dialog', { name: RANKED[29].title })
+    await user.click(within(dialog).getByRole('button', { name: 'Back to results' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: `View ${RANKED[30].title}` }))
+    await user.click(within(await screen.findByRole('dialog', { name: RANKED[30].title })).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    expect(screen.getAllByRole('article')).toHaveLength(40)
+    expect(listCalls()).toBe(callsBefore)
+  })
+
+  it('opens full screen on a narrow screen', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('max-width'),
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    )
+    const user = userEvent.setup()
+    const dialog = await openFirstRecipe(user)
+
+    expect(dialog).toHaveAttribute('data-full-screen', 'true')
   })
 })

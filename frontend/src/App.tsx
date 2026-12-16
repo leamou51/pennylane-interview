@@ -62,7 +62,7 @@ function App() {
           <Container size={680} py={72}>
             <Stack gap="xl">
               <Stack gap="xs" ta="center">
-                <Title order={1}>What's in your fridge?</Title>
+                <Title order={1}>What's in your kitchen?</Title>
                 <Text size="lg" c="dimmed">
                   Add what you have. We'll find recipes you can cook now, or with just one more thing.
                 </Text>
