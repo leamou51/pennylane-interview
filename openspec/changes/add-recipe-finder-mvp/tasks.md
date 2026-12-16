@@ -46,7 +46,7 @@
 
 ## 9. Interface: suggestions and details
 
-- [ ] 9.1 Show suggestions in sections titled by number of missing ingredients with counts, cards (image with placeholder, title, rating, time, raw category when present, "Missing: …" or "ready to cook", "+N other item(s)" when `other_count` > 0) and "Show more"; verify manually with "egg, milk, cheddar cheese, bacon, onion" that order and counts match the API
+- [x] 9.1 Show suggestions in sections titled by number of missing ingredients with counts, cards (image with placeholder, title, rating, time, raw category when present, "Missing: …" or "ready to cook", "+N other item(s)" when `other_count` > 0) and "Show more"; verify manually with "egg, milk, cheddar cheese, bacon, onion" that order and counts match the API
 - [ ] 9.2 Show the "no recipe" state; verify with an unlikely ingredient list
 - [ ] 9.3 Show details in a modal (full screen on mobile) with line statuses and the summary; verify that closing it keeps the list and the scroll position of the results
 - [ ] 9.4 Check the layout at mobile width (390 px) and on desktop for the three screens

@@ -1,7 +1,14 @@
-import { Paper, Stack, Text, Title } from '@mantine/core'
-import type { Ingredient } from './api.ts'
+import { Alert, Badge, Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import type { Ingredient, RecipeCard as Recipe } from './api.ts'
 import { recipeCountLabel } from './format.ts'
+import { RecipeCard } from './RecipeCard.tsx'
 import { useRecipeSuggestions } from './useRecipeSuggestions.ts'
+
+const SECTIONS = [
+  { missingCount: 0, title: 'Ready to cook' },
+  { missingCount: 1, title: 'Missing 1 ingredient' },
+  { missingCount: 2, title: 'Missing 2 ingredients' },
+] as const
 
 type ResultsScreenProps = {
   ingredients: Ingredient[]
@@ -19,13 +26,75 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
     )
   }
 
+  const pages = suggestions.data?.pages ?? []
+  const firstPage = pages[0]
+  const recipes = pages.flatMap((page) => page.recipes)
+  const stale = suggestions.isPlaceholderData
+
   return (
     <Stack gap="lg">
-      <Title order={1} fz={26}>
-        {suggestions.data && !suggestions.isPlaceholderData
-          ? `${recipeCountLabel(suggestions.data.total)} for your ingredients`
-          : 'Recipes for your ingredients'}
-      </Title>
+      <Stack gap={4}>
+        <Title order={1} fz={26}>
+          {firstPage && !stale ? `${recipeCountLabel(firstPage.total)} for your ingredients` : 'Recipes for your ingredients'}
+        </Title>
+        <Text size="sm" c="dimmed">
+          Fewest missing ingredients first, then highest rated.
+        </Text>
+      </Stack>
+
+      {suggestions.isError && (
+        <Alert color="red" title="Recipes are unavailable">
+          We couldn't load recipes right now. Please try again in a moment.
+        </Alert>
+      )}
+
+      <Stack gap="xl" style={{ opacity: stale ? 0.5 : 1 }} aria-busy={stale}>
+        {firstPage &&
+          SECTIONS.map(({ missingCount, title }) => {
+            const sectionRecipes = recipes.filter((recipe) => recipe.missing_count === missingCount)
+            if (sectionRecipes.length === 0) return null
+            return (
+              <RecipeSection
+                key={missingCount}
+                title={title}
+                count={firstPage.counts[String(missingCount) as '0' | '1' | '2']}
+                recipes={sectionRecipes}
+              />
+            )
+          })}
+      </Stack>
+
+      {suggestions.hasNextPage && !stale && (
+        <Button
+          variant="default"
+          style={{ alignSelf: 'center' }}
+          loading={suggestions.isFetchingNextPage}
+          onClick={() => suggestions.fetchNextPage()}
+        >
+          Show more
+        </Button>
+      )}
+    </Stack>
+  )
+}
+
+function RecipeSection({ title, count, recipes }: { title: string; count: number; recipes: Recipe[] }) {
+  const headingId = `section-${title.toLowerCase().replaceAll(' ', '-')}`
+  return (
+    <Stack gap="sm" component="section" aria-labelledby={headingId}>
+      <Group gap="xs">
+        <Title order={2} fz="lg" id={headingId}>
+          {title}
+        </Title>
+        <Badge color="gray" variant="light" aria-label={`${count} recipes`}>
+          {count}
+        </Badge>
+      </Group>
+      <Box style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
+        {recipes.map((recipe) => (
+          <RecipeCard key={recipe.id} recipe={recipe} />
+        ))}
+      </Box>
     </Stack>
   )
 }
