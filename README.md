@@ -12,7 +12,7 @@ The recipes come from `backend/db/data/recipes-en.json.gz`, versioned in the rep
 
 ## Ingredient vocabulary
 
-Recipe ingredients are free text (`"1 (.25 ounce) package active dry yeast"`), so they cannot be compared with the ingredients a user enters. Both sides are therefore tied to a canonical vocabulary, `backend/db/data/ingredients.yml`: 601 ingredients, each with a name, optional aliases and a "pantry basic" flag. This file is the source of truth and is edited by hand. See design D3 and D4 in `openspec/changes/add-recipe-finder-mvp/design.md`.
+Recipe ingredients are free text (`"1 (.25 ounce) package active dry yeast"`), so they cannot be compared with the ingredients a user enters. Both sides are therefore tied to a canonical vocabulary, `backend/db/data/ingredients.yml`: 589 ingredients, each with a name, optional aliases and a "pantry basic" flag. This file is the source of truth and is edited by hand. See design D3 and D4 in `openspec/changes/add-recipe-finder-mvp/design.md`.
 
 ```yaml
 - name: green onion
@@ -40,7 +40,7 @@ It writes `backend/tmp/ingredient_candidates.csv` (or the path given in `OUTPUT`
 
 The vocabulary was built from the first ~900 names of that CSV, with these rules:
 
-- **One entry per ingredient a home cook would swap without thinking.** Variants become aliases: scallion → green onion, chicken stock → chicken broth, margarine → butter, red and green pepper → bell pepper.
+- **One entry per ingredient a home cook would swap without thinking.** Variants become aliases: scallion → green onion, chicken stock → chicken broth, margarine → butter, red and green pepper → bell pepper, and the interchangeable pasta shapes (spaghetti, penne, macaroni, fettuccine…) → pasta. Lasagna noodles, egg noodles, orzo and Asian noodles stay separate.
 - **Aliases only where the words differ.** Linking (design D4) keeps the longest name or alias contained in the raw line, so "1 cup shredded sharp Cheddar cheese" already matches "cheddar cheese". Aliases are for variants such as "parmigiano reggiano" → "parmesan cheese".
 - **Different ingredients sharing a word stay separate**: "cream cheese" and "cheese", "onion powder" and "onion", "rice vinegar" and "rice", "lemon extract" and "lemon".
 - **A plain herb is the fresh herb**: "thyme" is fresh, "dried thyme" is a pantry basic.

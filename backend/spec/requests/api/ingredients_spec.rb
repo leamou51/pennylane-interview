@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "GET /api/ingredients", type: :request do
   before do
     vocabulary = YAML.load_file(Rails.root.join("db/data/ingredients.yml"))
-    Ingredient.insert_all!(vocabulary.map { |entry| { name: entry["name"], pantry: entry.fetch("pantry", false) } })
+    Ingredient.insert_all!(vocabulary.map { |entry| { name: entry["name"], pantry: entry.fetch("pantry", false), aliases: entry.fetch("aliases", []) } })
   end
 
   def use_in_recipe(*names)
@@ -22,7 +22,29 @@ RSpec.describe "GET /api/ingredients", type: :request do
   it "returns the id and name of each ingredient" do
     get "/api/ingredients", params: { q: "garlic" }
 
-    expect(response.parsed_body.first).to eq("id" => Ingredient.find_by!(name: "garlic").id, "name" => "garlic")
+    expect(response.parsed_body.first).to eq("id" => Ingredient.find_by!(name: "garlic").id, "name" => "garlic", "matched_alias" => nil)
+  end
+
+  it "finds an ingredient through one of its aliases and says which alias matched" do
+    use_in_recipe("pasta")
+    get "/api/ingredients", params: { q: "spaghetti" }
+
+    expect(response.parsed_body.first).to include("name" => "pasta", "matched_alias" => "spaghetti")
+    expect(search("spaghetti")).to include("spaghetti squash")
+  end
+
+  it "finds an alias with a typo" do
+    expect(search("scalion")).to include("green onion")
+  end
+
+  it "returns an ingredient once even when several of its aliases match" do
+    expect(search("pasta").count("pasta")).to eq(1)
+  end
+
+  it "prefers the name over an alias when both match" do
+    get "/api/ingredients", params: { q: "tomato" }
+
+    expect(response.parsed_body.first).to eq("id" => Ingredient.find_by!(name: "tomato").id, "name" => "tomato", "matched_alias" => nil)
   end
 
   it "returns partial matches, the most used first" do
@@ -87,11 +109,12 @@ RSpec.describe "GET /api/ingredients", type: :request do
     end
   end
 
-  it "only returns names containing a short input" do
-    results = search("to")
+  it "only returns names or aliases containing a short input" do
+    get "/api/ingredients", params: { q: "to" }
+    terms = response.parsed_body.map { |ingredient| ingredient["matched_alias"] || ingredient["name"] }
 
-    expect(results).not_to be_empty
-    expect(results).to all(include("to"))
+    expect(terms).not_to be_empty
+    expect(terms).to all(include("to"))
   end
 
   it "treats LIKE wildcards as plain text" do

@@ -66,7 +66,7 @@ image_url
 - `raw_category` stores the dataset category as provided (empty → `NULL`). It is only displayed. The name leaves room for a normalized `category` taken from a closed set of values (bonus, D10), with `raw_category` remaining the untouched source.
 - `total_time` is stored (computed at import) to simplify a future time filter or sort. It is `NULL` when `prep_time` and `cook_time` are both 0, otherwise their sum. `prep_time` and `cook_time` keep the dataset values, since a single 0 can be genuine (no-cook recipe). `NULL` rather than 0 for "unknown": Postgres sorts `NULL` last in ascending order and `total_time <= 15` excludes it, so a time sort or filter needs no special case, whereas 0 would put unknown recipes first and inside every time filter.
 - No popularity column on `ingredients` (such as `recipes_count`): it would denormalize data that must be maintained whenever recipes are added or removed, and would make ingredients depend on recipes. Autocomplete ranking relies on text relevance (D6) and quick add on a fixed front-end list.
-- Aliases are not stored in the database: they are only used during import.
+- Aliases are stored in an `aliases` string array on `ingredients`, loaded at import: the autocomplete searches them (D6). An array rather than a separate table: aliases are only read with their ingredient, and the search unnests them on about 600 rows.
 
 *Alternatives:* raw lines as `text[]` on `recipes` plus a separate join table (two sources for the same information); a many-to-many line-to-ingredients join table (handles "salt and pepper", but such lines are almost always basics or "A or B" alternatives; the added complexity is not justified).
 
@@ -159,30 +159,44 @@ LIMIT 20 OFFSET :offset;
 ### D6. Ingredient search: `ILIKE` + `word_similarity`
 
 ```sql
-SELECT id, name FROM ingredients
-WHERE name ILIKE '%' || :q || '%'
-   OR (length(:q) >= 4 AND :q <% name)
-ORDER BY (name ILIKE :q || '%') DESC,
-         (name ILIKE '%' || :q || '%') DESC,
-         :q <<-> name,
+WITH terms AS (
+  SELECT id, name AS term, FALSE AS is_alias FROM ingredients
+  UNION ALL
+  SELECT id, alias, TRUE FROM ingredients CROSS JOIN LATERAL unnest(aliases) AS alias
+),
+matches AS (
+  SELECT DISTINCT ON (id) id, CASE WHEN is_alias THEN term END AS matched_alias,
+         term ILIKE :q || '%' AS starts_with, term ILIKE '%' || :q || '%' AS contains, :q <<-> term AS distance
+  FROM terms
+  WHERE term ILIKE '%' || :q || '%' OR (length(:q) >= 4 AND :q <% term)
+  ORDER BY id, starts_with DESC, contains DESC, distance, is_alias, length(term)
+)
+SELECT ingredients.*, matched_alias FROM matches JOIN ingredients USING (id)
+ORDER BY starts_with DESC, contains DESC, distance,
          (SELECT count(*) FROM recipe_ingredients ri WHERE ri.ingredient_id = ingredients.id) DESC,
          length(name), name
 LIMIT 10;
 ```
 
-Names containing the input come before names found only by similarity, which `<<->` alone does not guarantee for a partial word. Equally close names are then ranked by the number of recipe lines using them: 29 names contain "chee", all equally close, and ranking by length would keep the 10 shortest and leave out "cheddar cheese" (772 lines); by usage, "chee" gives cheese, parmesan, cheddar, mozzarella, cream cheese… The count runs only on the filtered candidates through the index on `recipe_ingredients.ingredient_id`: measured at about 2–4 ms against 1.5–2.5 ms by length, on the full import. Length, then name, settle the remaining ties (for example before any import, when every count is 0).
+The search covers names and aliases: "spaghetti" finds "pasta", "scallion" finds "green onion". Each ingredient is kept once, with its best matching term (the name wins over an alias that matches as well), and the response gives the alias that matched so the interface can show "pasta (spaghetti)". Measured at 7–13 ms per call from Rails on the full import.
+
+Terms containing the input come before terms found only by similarity, which `<<->` alone does not guarantee for a partial word. Equally close names are then ranked by the number of recipe lines using them: 29 names contain "chee", all equally close, and ranking by length would keep the 10 shortest and leave out "cheddar cheese" (772 lines); by usage, "chee" gives cheese, parmesan, cheddar, mozzarella, cream cheese… The count runs only on the filtered candidates through the index on `recipe_ingredients.ingredient_id`: measured at about 2–4 ms against 1.5–2.5 ms by length, on the full import. Length, then name, settle the remaining ties (for example before any import, when every count is 0).
 
 `word_similarity` compares the input with the closest portion of the name (suited to short input against multi-word names), unlike `similarity`, which penalizes long names. Threshold `pg_trgm.word_similarity_threshold = 0.5`, set with `SET LOCAL` for the query. The GIN trigram index serves both `ILIKE '%…%'` and `<%`. A trial on a sample gives: "tomatoe" → tomato (0.75), "chedar" → cheddar cheese (0.71, other cheeses at 0.43), "mozarela" → mozzarella cheese (0.55); "to" would surface "potato" (0.33), hence the 4-character minimum.
 
 The threshold was validated on the full vocabulary and import with 30 common typos (tomatoe, chedar, mozarela, parmasan, brocoli, zuchini, cinamon, avacado, jalepeno, worchestershire, mayonaise, corriander…). At 0.5, 28 find the intended ingredient among the 10 results, 23 of them first. At 0.4, 29 do ("avacado" is added), but similarity-only results on correctly spelled short words (lime, rice, salt, beef, corn, milk, pork, mint, kale) more than double, from 9 to 21. At 0.6, only 21 do (mozarela, parmasan, jalepeno, chiken, pinapple… are lost). The threshold stays at 0.5. Two typos are missed: "avacado" (0.45) and the letter swap "onoin" (0.33), which trigrams handle poorly.
 
-*Alternatives:* `ILIKE` alone (a typo yields an empty list); `similarity` / `%` (penalizes multi-word names); Levenshtein distance (`fuzzystrmatch`, not indexable).
+**Index use.** The GIN trigram index on `ingredients.name` is not used today: `EXPLAIN` shows sequential scans of `ingredients` and an `unnest` of the aliases, and the only index read is the one on `recipe_ingredients.ingredient_id`, for the usage count. With about 600 ingredients and 1,000 terms, the planner prefers a full scan, as it already did before aliases were searched; the `UNION ALL` over `unnest(aliases)` would also keep aliases out of any index. Measured on the full import for "spag", the filter takes about 3 ms; on a test table of terms with its own trigram index it takes 2.4 ms, still with a sequential scan chosen by the planner, and 0.1 ms with the index forced (`enable_seqscan = off`): the planner underestimates the cost of computing `word_similarity` on every row. Against 7–13 ms per call from Rails and a 200 ms debounce, the gain is not noticeable, so the query stays as it is for the MVP. The index on `name` is kept: it costs almost nothing (written only at import), and the planner can push the filter into the name branch of the `UNION ALL` once the table is large enough.
+
+**Possible evolution, if the vocabulary grows to a few thousand terms:** a materialized view `ingredient_terms (ingredient_id, term, is_alias)`, derived from `ingredients` (one row for the name and one per alias), with a GIN `gin_trgm_ops` index on `term`, refreshed at the end of `recipes:import`; the search would filter the view instead of the `UNION ALL`, with no change to the ranking, the API or the interface. A view rather than a table because these terms are not business data: they are derived from `ingredients.aliases`, which stays the single source. Its costs are the reason it is deferred: Rails' `schema.rb` cannot describe a materialized view, so the project would move to `db/structure.sql` (or add the Scenic gem), and any change to ingredients outside the import would need a refresh.
+
+*Alternatives:* `ILIKE` alone (a typo yields an empty list); `similarity` / `%` (penalizes multi-word names); Levenshtein distance (`fuzzystrmatch`, not indexable); for the alias terms, a regular `ingredient_terms` table filled by the import (indexable, compatible with `schema.rb`, but it stores search data with no business meaning as a second copy of the aliases) or a `search_text` column concatenating name and aliases on `ingredients` (indexable, but the matching term and the ranking then have to be recomputed in a second step).
 
 ### D7. API
 
 | Endpoint | Parameters | Response |
 |---|---|---|
-| `GET /api/ingredients` | `q` | `[{id, name}]` (10 max) |
+| `GET /api/ingredients` | `q` | `[{id, name, matched_alias}]` (10 max; `matched_alias` is `null` when the name matched) |
 | `GET /api/recipes` | `ingredient_ids[]`, `pantry` (default `true`), `page` | `{recipes: [{id, title, image_url, rating, total_time, raw_category, missing_count, missing: [names], other_count}], counts: {"0": n, "1": n, "2": n}, total, page}` |
 | `GET /api/recipes/:id` | `ingredient_ids[]`, `pantry` | recipe + `ingredients: [{text, status: have|missing|pantry|other}]` + `have_count`, `known_count`; 404 if not found |
 
@@ -190,7 +204,7 @@ Plain JSON serialization in controllers (or dedicated objects), with no addition
 
 ### D8. Front end
 
-A single page with two screens, following the mockups. A home screen, centered, where the user builds their list in a "My ingredients" panel (Mantine combobox with removable pills, "Clear all", quick add, pantry basics switch), then clicks "Show recipes". A results screen, with the same panel in a column next to a results list in sections titled by number of missing ingredients, with "Show more". Ingredient names are shown as they are in the vocabulary (lowercase, singular). Details open in a modal (full screen on mobile) to keep the results state. State lives in React hooks; API requests go through TanStack Query (React Query), which cancels outdated requests, keeps results in cache (they only change at import) and will handle "Show more" pagination; ingredient search is debounced; suggestions are recomputed whenever the list or the switch changes. A placeholder image is shown when loading fails. Responsive layout through Mantine components, with no custom theme beyond the primary color.
+A single page with two screens, following the mockups. A home screen, centered, where the user builds their list in a "My ingredients" panel (Mantine combobox with removable pills, "Clear all", quick add, pantry basics switch), then clicks "Show recipes". A results screen, with the same panel in a column next to a results list in sections titled by number of missing ingredients, with "Show more". Ingredient names are shown as they are in the vocabulary (lowercase, singular). Quick add offers six ingredients a meal is built around: egg, milk, chicken breast, tomato, pasta and rice, each used by 369 to 2,686 recipes. Onion and garlic, although among the most frequent, are left out: they are nearly always on hand and do not decide the recipe. Six keeps quick add to three short lines on mobile. Details open in a modal (full screen on mobile) to keep the results state. State lives in React hooks; API requests go through TanStack Query (React Query), which cancels outdated requests, keeps results in cache (they only change at import) and will handle "Show more" pagination; ingredient search is debounced; suggestions are recomputed whenever the list or the switch changes. A placeholder image is shown when loading fails. Responsive layout through Mantine components, with no custom theme beyond the primary color.
 
 *Alternatives:* a router with a dedicated details page (useful for sharing a link, not required); a state management library (unnecessary at this scale); plain `fetch` in custom hooks, workable for the autocomplete alone but which would mean hand-writing cancellation, loading and error states, and page accumulation for the suggestions (about 10 kB gzipped saved).
 
@@ -216,9 +230,9 @@ Not part of the MVP. Documented because "It's dinner time!" makes a "main dishes
 - [Unlinked lines are ignored: a recipe can be "ready" while requiring a product missing from the vocabulary] → the card shows "+N other item(s)" and the details show these lines as "other"; the coverage report guides vocabulary enrichment.
 - [An "A and B" line is linked to a single ingredient] → mostly basics ("salt and pepper") or alternatives ("butter or margarine"), with no effect on missing counts; documented limitation.
 - [Merging substitutable ingredients: less precision] → deliberate choice in favor of "what can I cook tonight"; explicit, documented curation rule.
-- [Approximate search: letter swaps ("onoin") are poorly tolerated, aliases are not searched] → limitations documented in the README.
+- [Approximate search: letter swaps ("onoin") are poorly tolerated] → limitation documented in the README.
 - [Similarity threshold tuned on a sample] → validate against the real vocabulary with a set of common typos before settling on it.
-- [Trigram index probably unused by the planner on ~500 rows] → accepted: it reflects intent and holds if the vocabulary grows.
+- [Trigram index unused by the planner at this size (about 600 ingredients, 1,000 terms), and alias search not indexable] → accepted for the MVP (about 3 ms per search); a materialized view of searchable terms is the planned evolution (D6).
 - [External images unavailable] → placeholder visual; check a sample of URLs early.
 - [Bonus category classification: debatable cases and ~8% unclassified] → explicit overrides, visible "unclassified" bucket rather than a forced guess.
 - [Deployment at the end: build or remote import problems discovered late] → keep a time buffer; a demo video is accepted as a last resort.
