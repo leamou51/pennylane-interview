@@ -1,7 +1,9 @@
 import { AppShell, Container, Flex, Group, Paper, Stack, Text, ThemeIcon, Title, UnstyledButton } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { useState } from 'react'
 import type { Ingredient } from './api.ts'
 import { IngredientsPanel } from './IngredientsPanel.tsx'
+import { MobileIngredientsBar } from './MobileIngredientsBar.tsx'
 import { PantrySwitch } from './PantrySwitch.tsx'
 import { QuickAdd } from './QuickAdd.tsx'
 import { ResultsScreen } from './ResultsScreen.tsx'
@@ -13,6 +15,7 @@ function App() {
   const [screen, setScreen] = useState<Screen>('home')
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [pantry, setPantry] = useState(true)
+  const wide = useMediaQuery('(min-width: 48em)', true, { getInitialValueInEffect: false })
 
   const addIngredient = (ingredient: Ingredient) =>
     setIngredients((current) =>
@@ -29,6 +32,14 @@ function App() {
       onClear={() => setIngredients([])}
     />
   )
+
+  const editor = (
+    <Stack gap="md">
+      {panel}
+      <PantrySwitch checked={pantry} onChange={setPantry} />
+    </Stack>
+  )
+  const results = <ResultsScreen ingredients={ingredients} pantry={pantry} />
 
   return (
     <AppShell header={{ height: 60 }} bg="gray.0">
@@ -68,17 +79,28 @@ function App() {
           </Container>
         ) : (
           <Container size={1240} py="lg">
-            <Flex gap="lg" align="flex-start" direction={{ base: 'column', sm: 'row' }}>
-              <Paper withBorder radius="md" p="md" w={{ base: '100%', sm: 320 }} style={{ flex: 'none' }}>
-                <Stack gap="md">
-                  {panel}
-                  <PantrySwitch checked={pantry} onChange={setPantry} />
-                </Stack>
-              </Paper>
-              <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
-                <ResultsScreen ingredients={ingredients} pantry={pantry} />
-              </div>
-            </Flex>
+            {wide ? (
+              <Flex gap="lg" align="flex-start">
+                <Paper
+                  withBorder
+                  radius="md"
+                  p="md"
+                  w={320}
+                  pos="sticky"
+                  top={76}
+                  mah="calc(100dvh - 92px)"
+                  style={{ flex: 'none', overflowY: 'auto', zIndex: 1 }}
+                >
+                  {editor}
+                </Paper>
+                <div style={{ flex: 1, minWidth: 0 }}>{results}</div>
+              </Flex>
+            ) : (
+              <Stack gap="lg">
+                <MobileIngredientsBar ingredients={ingredients}>{editor}</MobileIngredientsBar>
+                {results}
+              </Stack>
+            )}
           </Container>
         )}
       </AppShell.Main>

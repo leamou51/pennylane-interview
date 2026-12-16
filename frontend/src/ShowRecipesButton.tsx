@@ -25,7 +25,7 @@ export function ShowRecipesButton({ ingredients, pantry, onClick }: ShowRecipesB
     )
   }
 
-  const total = suggestions.isPlaceholderData ? undefined : suggestions.data?.total
+  const total = suggestions.isPlaceholderData ? undefined : suggestions.data?.pages[0]?.total
   return (
     <Button size="md" fullWidth loading={total === undefined && !suggestions.isError} onClick={onClick}>
       {total === undefined ? 'Show recipes' : `Show ${recipeCountLabel(total)}`}

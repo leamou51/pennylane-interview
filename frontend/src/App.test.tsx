@@ -45,6 +45,22 @@ function mockIngredientSearch() {
   })
 }
 
+function emulateWideScreen() {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        matches: query.includes('min-width'),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  )
+}
+
 const input = () => screen.getByLabelText('My ingredients')
 const pillNames = () =>
   screen.queryAllByRole('button', { name: /^Remove / }).map((button) => button.getAttribute('aria-label')?.replace('Remove ', ''))
@@ -275,7 +291,8 @@ describe('Show recipes', () => {
     expect(recipeCalls(fetchMock)).toHaveLength(callsBefore)
   })
 
-  it('opens the results screen', async () => {
+  it('opens the results screen with the panel beside the list on a wide screen', async () => {
+    emulateWideScreen()
     const user = userEvent.setup()
     renderWithProviders(<App />)
     await user.click(await screen.findByRole('button', { name: 'egg' }))
@@ -284,5 +301,43 @@ describe('Show recipes', () => {
 
     expect(screen.getByRole('heading', { name: '3 recipes for your ingredients' })).toBeVisible()
     expect(pillNames()).toEqual(['egg'])
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Mobile ingredients bar', () => {
+  beforeEach(() => {
+    mockIngredientSearch()
+  })
+
+  async function openResults(user: ReturnType<typeof userEvent.setup>) {
+    renderWithProviders(<App />)
+    await user.click(await screen.findByRole('button', { name: 'egg' }))
+    await user.click(await screen.findByRole('button', { name: 'milk' }))
+    await user.click(await screen.findByRole('button', { name: /^Show \d+ recipes?$/ }))
+  }
+
+  it('summarizes the list instead of showing the full panel', async () => {
+    const user = userEvent.setup()
+    await openResults(user)
+
+    expect(screen.getByText('2 ingredients')).toBeVisible()
+    expect(screen.getByText('egg, milk')).toBeVisible()
+    expect(pillNames()).toEqual([])
+  })
+
+  it('edits the list in a drawer and updates the summary', async () => {
+    const user = userEvent.setup()
+    await openResults(user)
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Edit ingredients' })
+    expect(within(drawer).getByRole('switch', { name: /I have the pantry basics/ })).toBeChecked()
+    await user.click(within(drawer).getByRole('button', { name: 'Remove milk' }))
+    await user.click(within(drawer).getByRole('button', { name: 'Done' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('1 ingredient')).toBeVisible()
+    expect(screen.getByText('egg')).toBeVisible()
   })
 })
