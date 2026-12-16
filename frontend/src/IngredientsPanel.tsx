@@ -69,7 +69,11 @@ export function IngredientsPanel({ ingredients, onAdd, onRemove, onClear }: Ingr
           <Combobox.Options aria-label="Matching ingredients">
             {results.map((ingredient) => (
               <Combobox.Option key={ingredient.id} value={String(ingredient.id)}>
-                <Highlight highlight={query} size="sm">
+                <Highlight
+                  highlight={query}
+                  size="sm"
+                  highlightStyles={{ backgroundColor: 'transparent', color: 'inherit', fontWeight: 700 }}
+                >
                   {ingredient.name}
                 </Highlight>
               </Combobox.Option>
