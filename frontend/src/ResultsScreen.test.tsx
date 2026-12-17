@@ -79,7 +79,8 @@ describe('Results screen', () => {
   it('shows the total and the sections in order with their counts', async () => {
     renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
 
-    expect(await screen.findByRole('heading', { name: '176 recipes for your ingredients' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '9 recipes ready to cook' })).toBeInTheDocument()
+    expect(screen.getByText('167 more missing 1 or 2 ingredients.')).toBeInTheDocument()
     const sections = screen.getAllByRole('region')
     expect(sections.map((section) => within(section).getByRole('heading', { level: 2 }).textContent)).toEqual([
       'Ready to cook',
@@ -94,7 +95,7 @@ describe('Results screen', () => {
   it('appends the next 20 ranked recipes with Show more, without duplicates', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
-    await screen.findByRole('heading', { name: '176 recipes for your ingredients' })
+    await screen.findByRole('heading', { name: '9 recipes ready to cook' })
 
     await user.click(screen.getByRole('button', { name: 'Show more' }))
 
@@ -108,7 +109,7 @@ describe('Results screen', () => {
     mockRecipes(READY)
     renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
 
-    await screen.findByRole('heading', { name: '9 recipes for your ingredients' })
+    await screen.findByRole('heading', { name: '9 recipes ready to cook' })
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
   })
 })
@@ -187,16 +188,24 @@ describe('No results', () => {
 
     expect(await screen.findByRole('heading', { name: 'No recipe matches your ingredients yet' })).toBeVisible()
     expect(screen.getByText(/Add a few more ingredients to see suggestions/)).toBeVisible()
-    expect(screen.getByRole('heading', { name: '0 recipes for your ingredients' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Recipes for your ingredients' })).toBeVisible()
     expect(screen.queryByRole('region')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+  })
+
+  it('says when no recipe is ready to cook yet', async () => {
+    mockRecipes(MISSING_ONE)
+    renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
+
+    expect(await screen.findByRole('heading', { name: 'No recipe ready to cook yet' })).toBeVisible()
+    expect(screen.getByText('167 more missing 1 or 2 ingredients.')).toBeVisible()
   })
 
   it('does not show the message while recipes match', async () => {
     mockRecipes(READY)
     renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
 
-    await screen.findByRole('heading', { name: '9 recipes for your ingredients' })
+    await screen.findByRole('heading', { name: '9 recipes ready to cook' })
     expect(screen.queryByText('No recipe matches your ingredients yet')).not.toBeInTheDocument()
   })
 })
@@ -247,7 +256,7 @@ describe('Recipe details modal', () => {
   it('keeps the loaded results when the modal is closed', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ResultsScreen ingredients={EGG} pantry />)
-    await screen.findByRole('heading', { name: '176 recipes for your ingredients' })
+    await screen.findByRole('heading', { name: '9 recipes ready to cook' })
     await user.click(screen.getByRole('button', { name: 'Show more' }))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(40))
     const listCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/recipes?')).length

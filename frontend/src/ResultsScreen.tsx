@@ -1,7 +1,7 @@
 import { Alert, Badge, Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import type { Ingredient, RecipeCard as Recipe } from './api.ts'
-import { recipeCountLabel } from './format.ts'
+import { almostReadyCount, readyTitle } from './format.ts'
 import { RecipeCard } from './RecipeCard.tsx'
 import { RecipeModal } from './RecipeModal.tsx'
 import { useRecipeSuggestions } from './useRecipeSuggestions.ts'
@@ -33,13 +33,16 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
   const firstPage = pages[0]
   const recipes = pages.flatMap((page) => page.recipes)
   const stale = suggestions.isPlaceholderData
+  const summary = firstPage && !stale && firstPage.total > 0 ? firstPage.counts : undefined
+  const almostReady = summary ? almostReadyCount(summary) : 0
 
   return (
     <Stack gap="lg">
       <Stack gap={4}>
         <Title order={1} fz={26}>
-          {firstPage && !stale ? `${recipeCountLabel(firstPage.total)} for your ingredients` : 'Recipes for your ingredients'}
+          {summary ? readyTitle(summary) : 'Recipes for your ingredients'}
         </Title>
+        {almostReady > 0 && <Text c="dimmed">{almostReady} more missing 1 or 2 ingredients.</Text>}
         <Text size="sm" c="dimmed">
           Fewest missing ingredients first, then highest rated.
         </Text>
