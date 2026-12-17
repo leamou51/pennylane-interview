@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { fetchRecipeSuggestions, type Ingredient } from './api.ts'
 
-export const RECIPES_PER_PAGE = 20
+export const RECIPES_PER_PAGE = 24
 
 export function useRecipeSuggestions(ingredients: Ingredient[], pantry: boolean) {
   const ingredientIds = ingredients.map((ingredient) => ingredient.id).sort((left, right) => left - right)

@@ -1,6 +1,6 @@
 import { Button, Stack, Text } from '@mantine/core'
 import type { Ingredient } from './api.ts'
-import { recipeCountLabel } from './format.ts'
+import { readySummary } from './format.ts'
 import { useRecipeSuggestions } from './useRecipeSuggestions.ts'
 
 type ShowRecipesButtonProps = {
@@ -25,8 +25,8 @@ export function ShowRecipesButton({ ingredients, pantry, onClick }: ShowRecipesB
     )
   }
 
-  const total = suggestions.isPlaceholderData ? undefined : suggestions.data?.pages[0]?.total
-  if (total === 0) {
+  const firstPage = suggestions.isPlaceholderData ? undefined : suggestions.data?.pages[0]
+  if (firstPage?.total === 0) {
     return (
       <Stack gap={8}>
         <Button size="md" fullWidth disabled aria-describedby="show-recipes-hint">
@@ -40,8 +40,21 @@ export function ShowRecipesButton({ ingredients, pantry, onClick }: ShowRecipesB
   }
 
   return (
-    <Button size="md" fullWidth loading={total === undefined && !suggestions.isError} onClick={onClick}>
-      {total === undefined ? 'Show recipes' : `Show ${recipeCountLabel(total)}`}
-    </Button>
+    <Stack gap={8}>
+      <Button
+        size="md"
+        fullWidth
+        loading={firstPage === undefined && !suggestions.isError}
+        onClick={onClick}
+        aria-describedby={firstPage ? 'show-recipes-hint' : undefined}
+      >
+        Show recipes
+      </Button>
+      {firstPage && (
+        <Text id="show-recipes-hint" size="sm" c="dimmed" ta="center">
+          {readySummary(firstPage.counts)}
+        </Text>
+      )}
+    </Stack>
   )
 }

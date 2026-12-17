@@ -1,5 +1,21 @@
+import type { MissingCounts } from './api.ts'
+
 export function recipeCountLabel(total: number) {
   return `${total} ${total === 1 ? 'recipe' : 'recipes'}`
+}
+
+export function almostReadyCount(counts: MissingCounts) {
+  return counts['1'] + counts['2']
+}
+
+export function readySummary(counts: MissingCounts) {
+  const ready = counts['0'] === 0 ? 'None ready to cook yet' : `${counts['0']} ready to cook`
+  const almostReady = almostReadyCount(counts)
+  return almostReady === 0 ? ready : `${ready} · ${almostReady} missing 1 or 2 ingredients`
+}
+
+export function readyTitle(counts: MissingCounts) {
+  return counts['0'] === 0 ? 'No recipe ready to cook yet' : `${recipeCountLabel(counts['0'])} ready to cook`
 }
 
 export function formatDuration(minutes: number) {

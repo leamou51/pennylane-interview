@@ -27,14 +27,24 @@ function jsonResponse(body: unknown) {
   return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
 }
 
+function showRecipesButton() {
+  return screen.getByRole('button', { name: 'Show recipes' })
+}
+
+async function clickShowRecipes(user: ReturnType<typeof userEvent.setup>) {
+  await waitFor(() => expect(showRecipesButton()).toHaveAccessibleDescription(/ready to cook/))
+  await user.click(showRecipesButton())
+}
+
 function mockIngredientSearch() {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = new URL(String(input), 'http://localhost')
     if (url.pathname === '/api/recipes') {
       if (url.searchParams.getAll('ingredient_ids[]').includes('14'))
         return jsonResponse({ recipes: [], counts: { 0: 0, 1: 0, 2: 0 }, total: 0, page: 1 })
-      const total = url.searchParams.get('pantry') === 'true' ? 3 : 1
-      return jsonResponse({ recipes: [], counts: { 0: total, 1: 0, 2: 0 }, total, page: 1 })
+      if (url.searchParams.get('pantry') === 'true')
+        return jsonResponse({ recipes: [], counts: { 0: 1, 1: 2, 2: 0 }, total: 3, page: 1 })
+      return jsonResponse({ recipes: [], counts: { 0: 0, 1: 1, 2: 0 }, total: 1, page: 1 })
     }
     const query = url.searchParams.get('q') ?? ''
     const text = query.toLowerCase()
@@ -266,16 +276,22 @@ describe('Show recipes', () => {
     expect(recipeCalls(fetchMock)).toEqual([])
   })
 
-  it('counts the recipes for the list and the pantry switch', async () => {
+  it('tells apart ready recipes from recipes missing ingredients, following the pantry switch', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
 
     await user.click(await screen.findByRole('button', { name: 'egg' }))
-    expect(await screen.findByRole('button', { name: 'Show 3 recipes' })).toBeEnabled()
+    await waitFor(() =>
+      expect(showRecipesButton()).toHaveAccessibleDescription('1 ready to cook · 2 missing 1 or 2 ingredients'),
+    )
+    expect(showRecipesButton()).toBeEnabled()
     expect(recipeCalls(fetchMock)).toEqual(['/api/recipes?ingredient_ids%5B%5D=5&pantry=true&page=1'])
 
     await user.click(screen.getByRole('switch', { name: /I have the pantry basics/ }))
-    expect(await screen.findByRole('button', { name: 'Show 1 recipe' })).toBeEnabled()
+    await waitFor(() =>
+      expect(showRecipesButton()).toHaveAccessibleDescription('None ready to cook yet · 1 missing 1 or 2 ingredients'),
+    )
+    expect(showRecipesButton()).toBeEnabled()
     expect(recipeCalls(fetchMock)).toContain('/api/recipes?ingredient_ids%5B%5D=5&pantry=false&page=1')
   })
 
@@ -283,7 +299,7 @@ describe('Show recipes', () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
     await user.click(await screen.findByRole('button', { name: 'egg' }))
-    await screen.findByRole('button', { name: 'Show 3 recipes' })
+    await waitFor(() => expect(showRecipesButton()).toHaveAccessibleDescription(/ready to cook/))
     const callsBefore = recipeCalls(fetchMock).length
 
     await user.click(screen.getByRole('button', { name: 'Clear all' }))
@@ -299,9 +315,10 @@ describe('Show recipes', () => {
     renderWithProviders(<App />)
     await user.click(await screen.findByRole('button', { name: 'egg' }))
 
-    await user.click(await screen.findByRole('button', { name: 'Show 3 recipes' }))
+    await clickShowRecipes(user)
 
-    expect(screen.getByRole('heading', { name: '3 recipes for your ingredients' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: '1 recipe ready to cook' })).toBeVisible()
+    expect(screen.getByText('2 more missing 1 or 2 ingredients.')).toBeVisible()
     expect(pillNames()).toEqual(['egg'])
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
   })
@@ -333,7 +350,7 @@ describe('Mobile ingredients bar', () => {
     renderWithProviders(<App />)
     await user.click(await screen.findByRole('button', { name: 'egg' }))
     await user.click(await screen.findByRole('button', { name: 'milk' }))
-    await user.click(await screen.findByRole('button', { name: /^Show \d+ recipes?$/ }))
+    await clickShowRecipes(user)
   }
 
   it('summarizes the list instead of showing the full panel', async () => {

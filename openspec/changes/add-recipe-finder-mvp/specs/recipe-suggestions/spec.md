@@ -48,15 +48,15 @@ Suggested recipes SHALL be ranked by increasing number of missing ingredients, t
 - **THEN** the recipe rated 4.8 appears first
 
 ### Requirement: Pagination and counts
-The system SHALL return suggested recipes in pages of 20, along with the total number of suggested recipes for each number of missing ingredients (0, 1 and 2).
+The system SHALL return suggested recipes in pages of 24 (a multiple of 1, 2, 3 and 4, so that full pages fill every row of the card grid), along with the total number of suggested recipes for each number of missing ingredients (0, 1 and 2).
 
 #### Scenario: First page
 - **WHEN** 176 recipes are suggested
-- **THEN** the first page contains the first 20 ranked recipes and the per-missing-count totals add up to 176
+- **THEN** the first page contains the first 24 ranked recipes and the per-missing-count totals add up to 176
 
 #### Scenario: Next page
 - **WHEN** the user asks to see more recipes
-- **THEN** the next 20 ranked recipes are appended, with no duplicate
+- **THEN** the next 24 ranked recipes are appended, with no duplicate
 
 ### Requirement: Information shown per recipe
 For each suggested recipe, the interface SHALL show its image, title, rating, total time (unless unknown), raw category (unless missing), and either a "ready to cook" indication or the names of the missing ingredients.

@@ -111,20 +111,20 @@ RSpec.describe RecipeSuggestions do
       create_recipe("Too many", [ "egg", "milk", "bacon", "garlic" ])
     end
 
-    it "returns the first 20 ranked recipes and per-missing-count totals adding up to the total" do
+    it "returns the first 24 ranked recipes and per-missing-count totals adding up to the total" do
       result = suggest("egg")
 
-      expect(result.recipes.size).to eq(20)
+      expect(result.recipes.size).to eq(24)
       expect(result.recipes.first(9).map(&:missing_count)).to all(eq(0))
       expect(result.counts).to eq(0 => 9, 1 => 167, 2 => 0)
       expect(result.total).to eq(176)
     end
 
-    it "returns the next 20 ranked recipes on the next page, with no duplicate" do
-      pages = (1..9).map { |page| suggest("egg", page:).recipes }
+    it "returns the next 24 ranked recipes on the next page, with no duplicate" do
+      pages = (1..8).map { |page| suggest("egg", page:).recipes }
 
-      expect(pages[1].size).to eq(20)
-      expect(pages.last.size).to eq(16)
+      expect(pages[1].size).to eq(24)
+      expect(pages.last.size).to eq(8)
       expect(pages.flatten.map(&:id).uniq.size).to eq(176)
       expect(pages.flatten.map { |recipe| [ recipe.missing_count, -recipe.rating, recipe.id ] }).to eq(
         pages.flatten.map { |recipe| [ recipe.missing_count, -recipe.rating, recipe.id ] }.sort

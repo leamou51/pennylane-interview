@@ -1,5 +1,5 @@
 class RecipeSuggestions
-  PER_PAGE = 20
+  PER_PAGE = 24
   MAX_MISSING = 2
 
   Result = Data.define(:recipes, :counts, :page) do

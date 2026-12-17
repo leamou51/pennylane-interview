@@ -31,7 +31,7 @@
 
 ## 6. Recipe suggestions
 
-- [x] 6.1 Implement the suggestions query (design D5): missing ingredients, pantry basics, unlinked lines ignored but counted in `other_count`, at least one shared ingredient, at most 2 missing, ranking, pages of 20, counts; verify with tests on a small dataset every scenario of the `recipe-suggestions` spec
+- [x] 6.1 Implement the suggestions query (design D5): missing ingredients, pantry basics, unlinked lines ignored but counted in `other_count`, at least one shared ingredient, at most 2 missing, ranking, pages of 24, counts; verify with tests on a small dataset every scenario of the `recipe-suggestions` spec
 - [x] 6.2 Expose `GET /api/recipes` with the names of each recipe's missing ingredients; verify with a request test the response shape (recipes with `other_count`, counts, total, page) and the no-ingredient case
 
 ## 7. Recipe details
@@ -53,7 +53,7 @@
 
 ## 10. README and deliverables
 
-- [ ] 10.1 Write in the README the 3 user stories, the technical choices and their alternatives (linking to design.md), the accepted limitations (unrecognized lines, one line = one ingredient, letter swaps, aliases not searched) and the use of AI tools; verify that every design.md decision is summarized there
+- [x] 10.1 Write in the README the 3 user stories, the technical choices and their alternatives (linking to design.md), the accepted limitations (unrecognized lines, one line = one ingredient, letter swaps, aliases only shown as a hint) and the use of AI tools; verify that every design.md decision is summarized there
 
 ## 11. Deployment
 
