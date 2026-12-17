@@ -140,7 +140,7 @@ FROM scored s
 JOIN recipes r ON r.id = s.id
 WHERE s.missing_count <= 2
 ORDER BY s.missing_count, r.rating DESC, r.id
-LIMIT 20 OFFSET :offset;
+LIMIT 24 OFFSET :offset;
 ```
 
 - `candidates` restricts the computation to recipes sharing at least one non-basic ingredient with the user (served by the index on `ingredient_id`), instead of scoring all 10,000 recipes. It also implements the "at least one shared non-basic ingredient" rule, so no separate shared counter is needed.
@@ -150,7 +150,7 @@ LIMIT 20 OFFSET :offset;
 - `array_agg(DISTINCT i.name ORDER BY i.name)` collects the names of the missing ingredients in the same pass, with the same filter as `missing_count`: an ingredient on several lines appears once, and names are sorted alphabetically so the same request always returns the same list. `COALESCE` turns the `NULL` of a ready recipe into an empty array. `CAST(… AS …)` is used instead of `::`, which Rails named binds would read as a parameter.
 - `r.id` as the last sort key makes pagination deterministic.
 
-**Parameters.** `:have`, `:pantry_on` and `:offset` are named bind parameters filled by the back end from the HTTP request, never interpolated: `:have` from `ingredient_ids[]` (cast to integers, duplicates removed), `:pantry_on` from `pantry` (boolean, default `true`), `:offset` from `page` (`(page - 1) * 20`, page defaulting to 1). The query is run with Rails named binds (`sanitize_sql_array` / `find_by_sql`), which expand an array into a comma-separated list, hence `IN (:have)` rather than `= ANY(:have)`. An empty `ingredient_ids[]` is handled before the query (empty result), because `IN ()` is invalid SQL and the interface requires at least one ingredient anyway.
+**Parameters.** `:have`, `:pantry_on` and `:offset` are named bind parameters filled by the back end from the HTTP request, never interpolated: `:have` from `ingredient_ids[]` (cast to integers, duplicates removed), `:pantry_on` from `pantry` (boolean, default `true`), `:offset` from `page` (`(page - 1) * 24`, page defaulting to 1). The query is run with Rails named binds (`sanitize_sql_array` / `find_by_sql`), which expand an array into a comma-separated list, hence `IN (:have)` rather than `= ANY(:have)`. An empty `ingredient_ids[]` is handled before the query (empty result), because `IN ()` is invalid SQL and the interface requires at least one ingredient anyway.
 
 **Per-missing-count totals** come from a second query over the same CTEs (`SELECT missing_count, COUNT(*) FROM scored WHERE missing_count <= 2 GROUP BY missing_count`). The counts query does not select `missing_names`, so PostgreSQL does not build the arrays there.
 

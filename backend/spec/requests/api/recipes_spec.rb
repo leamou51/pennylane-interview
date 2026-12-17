@@ -63,12 +63,12 @@ RSpec.describe "GET /api/recipes", type: :request do
   end
 
   it "returns the requested page" do
-    25.times { |index| create_recipe("Omelette #{index}", [ egg ]) }
+    30.times { |index| create_recipe("Omelette #{index}", [ egg ]) }
 
     get "/api/recipes", params: { ingredient_ids: [ egg.id ], page: 2 }
 
-    expect(response.parsed_body).to include("total" => 25, "page" => 2)
-    expect(response.parsed_body["recipes"].size).to eq(5)
+    expect(response.parsed_body).to include("total" => 30, "page" => 2)
+    expect(response.parsed_body["recipes"].size).to eq(6)
   end
 
   it "returns an empty result without ingredients" do
