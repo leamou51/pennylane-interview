@@ -43,9 +43,6 @@ export function ResultsScreen({ ingredients, pantry }: ResultsScreenProps) {
           {summary ? readyTitle(summary) : 'Recipes for your ingredients'}
         </Title>
         {almostReady > 0 && <Text c="dimmed">{almostReady} more missing 1 or 2 ingredients.</Text>}
-        <Text size="sm" c="dimmed">
-          Fewest missing ingredients first, then highest rated.
-        </Text>
       </Stack>
 
       {suggestions.isError && (
