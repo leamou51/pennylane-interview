@@ -10,7 +10,12 @@ export function RecipeCard({ recipe, onOpen }: { recipe: Recipe; onOpen: (recipe
 
   return (
     <Card withBorder shadow="xs" radius="md" padding={0} component="article" aria-label={recipe.title}>
-      <UnstyledButton onClick={() => onOpen(recipe)} aria-label={`View ${recipe.title}`} h="100%" style={{ display: 'block' }}>
+      <UnstyledButton
+        onClick={() => onOpen(recipe)}
+        aria-label={`View ${recipe.title}`}
+        h="100%"
+        style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}
+      >
       <Card.Section>
         <RecipeImage src={recipe.image_url} height={150} />
       </Card.Section>

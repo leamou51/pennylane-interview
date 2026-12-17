@@ -68,7 +68,7 @@ export function IngredientsPanel({ ingredients, onAdd, onRemove, onClear }: Ingr
           </PillsInput>
         </Combobox.DropdownTarget>
         <Combobox.Dropdown hidden={query === '' || (results.length === 0 && !noMatch && !failed)}>
-          <Combobox.Options aria-label="Matching ingredients">
+          <Combobox.Options aria-label="Matching ingredients" mah={264} style={{ overflowY: 'auto' }}>
             {results.map((match) => (
               <Combobox.Option key={match.id} value={String(match.id)}>
                 <Group gap={6} wrap="nowrap">
