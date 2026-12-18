@@ -60,15 +60,6 @@
 - [x] 11.1 Choose the hosting provider and the PostgreSQL provider; write the multi-stage Dockerfile (front-end build copied into `backend/public`, fallback route to `index.html`); verify that the image builds and serves the front end and the API locally
 - [x] 11.2 Deploy, run the migrations then `recipes:import` on the remote database; verify the full flow on the public URL (adding ingredients, suggestions, details) and add the URL to the README
 
-## 12. Bonus (optional): normalized category
-
-Only if time allows once groups 1 to 11 are done; remove this group before archiving if it is not done.
-
-- [ ] 12.1 Add the nullable `category` column (closed set of values) and write `backend/db/data/categories.yml` (ordered keyword rules and overrides) per design D10; verify with unit tests on real raw categories and titles ("Yeast Bread" → bread, "Egg Salad" → starter, "Everyday Cooking" + "Instant Pot Beef Stew" → main)
-- [ ] 12.2 Classify recipes during `recipes:import` (raw category, then title, then `NULL`) and extend the coverage report with the share per source and the top unclassified raw categories; verify by running the full import
-- [ ] 12.3 Add an optional `category` filter to `GET /api/recipes` and a category selector in the interface; verify with a request test and manually that "main" excludes muffins and pancakes
-- [ ] 12.4 Document the taxonomy and its limitations in the README; verify that the coverage figures in it match the import report
-
 ## Workflow follow-up
 
 - Archive the change once the application is delivered and reviewed.
