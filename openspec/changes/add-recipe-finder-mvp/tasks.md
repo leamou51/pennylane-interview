@@ -57,7 +57,7 @@
 
 ## 11. Deployment
 
-- [ ] 11.1 Choose the hosting provider and the PostgreSQL provider; write the multi-stage Dockerfile (front-end build copied into `backend/public`, fallback route to `index.html`); verify that the image builds and serves the front end and the API locally
+- [x] 11.1 Choose the hosting provider and the PostgreSQL provider; write the multi-stage Dockerfile (front-end build copied into `backend/public`, fallback route to `index.html`); verify that the image builds and serves the front end and the API locally
 - [ ] 11.2 Deploy, run the migrations then `recipes:import` on the remote database; verify the full flow on the public URL (adding ingredients, suggestions, details) and add the URL to the README
 
 ## 12. Bonus (optional): normalized category

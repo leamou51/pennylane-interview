@@ -1,0 +1,16 @@
+.git
+.agents
+.claude
+openspec
+Dockerfile
+.dockerignore
+README.md
+**/node_modules
+**/.env*
+frontend/dist
+backend/.bundle
+backend/config/master.key
+backend/log/*
+backend/tmp/*
+backend/spec
+backend/vendor/bundle

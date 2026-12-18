@@ -35,4 +35,4 @@ Out of MVP scope (bonus if time allows): total time filter, sort selection, "Got
 - Database: PostgreSQL with the `pg_trgm` extension.
 - Data: `recipes-en.json.gz` (~1 MB) and `ingredients.yml` versioned in the repository.
 - Public API: `GET /api/ingredients`, `GET /api/recipes`, `GET /api/recipes/:id`.
-- Deployment: hosting provider and PostgreSQL provider still to be chosen (configuration through environment variables).
+- Deployment: Heroku (Basic dyno, Heroku Postgres Essential-0), from a multi-stage Docker image; configuration through environment variables.

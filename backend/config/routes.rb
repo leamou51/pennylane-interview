@@ -10,4 +10,7 @@ Rails.application.routes.draw do
     resources :ingredients, only: :index
     resources :recipes, only: %i[index show]
   end
+
+  root "frontend#index"
+  get "*path", to: "frontend#index", constraints: ->(request) { request.format.html? && !request.path.start_with?("/api/") }
 end
