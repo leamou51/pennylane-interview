@@ -2,6 +2,8 @@
 
 "It's dinner time!": find the recipes you can cook tonight with the ingredients you have at home.
 
+**Live demo:** <https://secure-inlet-72745-4f9134c7c775.herokuapp.com/>
+
 - `backend/`: Ruby on Rails 8 API with PostgreSQL
 - `frontend/`: Vite, React, TypeScript and Mantine
 - `openspec/`: specifications and design of the change in progress (`openspec/changes/add-recipe-finder-mvp/`)
