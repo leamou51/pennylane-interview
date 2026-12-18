@@ -212,6 +212,12 @@ A single page with two screens, following the mockups. A home screen, centered, 
 
 Deployment happens at the end of the project. Choices D1 (relative calls, configuration through environment variables) and D4 (explicit, idempotent import) keep it possible on any host: multi-stage Docker image (front-end build copied into `backend/public`), migrations at release, import run once by hand.
 
+**Host: Heroku**, a Basic dyno (always on, 512 MB) and Heroku Postgres Essential-0 (1 GB, `pg_trgm` available), about 12 $ a month at most, billed by the hour. The project is reviewed at an unknown time within two weeks of being shared, so the host must not expire or sleep: Render's free plan sleeps (about a minute to wake up), Railway's trial ends after 30 days or 5 $ of usage, whichever comes first. Measured memory fits the dyno: 112–116 MB for the server under load, 155 MB at the peak of `recipes:import`, which runs in a one-off dyno.
+
+**Image** (`Dockerfile` at the repository root, built by Heroku through `heroku.yml`): a Node stage builds the front end; a full Ruby stage installs the gems (the `pg` gem ships a precompiled `libpq`, so no system package is installed); the final slim Ruby stage gets the gems, the back end and the front-end build, and runs Puma as a non-root user. The hashed files of the build (`assets/`) are served from `public/` by Rails with a one-year cache. `index.html` is moved out of `public/` and served by `FrontendController`, at `/` and as the fallback for any other HTML page outside `/api/`, with `Cache-Control: no-cache`: otherwise the one-year cache would keep an old `index.html` pointing to assets removed by the next deployment. `heroku.yml` runs `bin/rails db:migrate` in the release phase.
+
+*Alternatives:* Fly.io for the app with Neon for the database (also always on, slightly cheaper, but two accounts and more configuration); Render with Neon (free, but sleeps); Heroku buildpacks instead of Docker (no Dockerfile, but two buildpacks to combine and an image that cannot be built and tested locally).
+
 ### D10. Bonus: normalized category
 
 Not part of the MVP. Documented because "It's dinner time!" makes a "main dishes" filter directly relevant: without it, someone with eggs, milk and flour first sees muffins and pancakes.
@@ -243,4 +249,4 @@ No existing data to migrate. Setup: Rails migrations, then `rails recipes:import
 
 ## Open Questions
 
-- Hosting provider and PostgreSQL provider (configuration only, chosen at deployment time).
+None.

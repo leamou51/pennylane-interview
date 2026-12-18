@@ -28,7 +28,7 @@ Each choice is detailed, with the alternatives considered, in [`design.md`](open
 | **D6. Ingredient search** | PostgreSQL `pg_trgm`: `ILIKE` for substrings plus `word_similarity` (threshold 0.5, validated on 30 common typos) from 4 characters, over names and aliases, ranked by match quality then usage in recipes. Raw SQL with named binds. | `ILIKE` alone; `similarity`; Levenshtein distance; a materialized view of search terms (planned evolution if the vocabulary grows). |
 | **D7. API** | Three stateless JSON endpoints: `GET /api/ingredients`, `GET /api/recipes`, `GET /api/recipes/:id`. The ingredient list and the pantry switch are sent on every call. Plain serialization in controllers. | A serialization library; server-side sessions. |
 | **D8. Front end** | Vite, React, TypeScript and Mantine; two screens (home, results) and a details modal; TanStack Query for requests (cancellation, cache, "Show more"); fixed quick add of six ingredients. | A router with a details page; plain `fetch` in custom hooks; a state management library. |
-| **D9. Deployment** | Last step; configuration through environment variables, import run once by hand. | |
+| **D9. Deployment** | Heroku: an always-on Basic dyno and Heroku Postgres Essential-0, from a multi-stage Docker image that serves the front end and the API on one URL; migrations at release, import run once by hand. | Fly.io + Neon (two accounts, more configuration); Render + Neon (free, but sleeps about a minute); Railway (trial limited to 30 days or 5 $). |
 | **D10. Bonus** | Normalized recipe category with a "main dishes" filter, designed but not built. | |
 
 ## Accepted limitations
@@ -170,6 +170,50 @@ npm run dev
 ```
 
 The application is served on <http://localhost:5173>. Vite forwards `/api` calls to Rails on port 3000 (set `API_URL` to use another address).
+
+### Docker image
+
+The `Dockerfile` at the repository root builds the whole application: the front end is built, then served by Rails with the API, on a single port. From the repository root:
+
+```bash
+docker build -t recipe-finder .
+```
+
+```bash
+docker run --rm -p 3000:3000 -e DATABASE_URL=postgres://user:password@host:5432/recipe_finder -e SECRET_KEY_BASE=$(openssl rand -hex 64) recipe-finder
+```
+
+The database must already be migrated and imported: run `bin/rails db:migrate` then `bin/rails recipes:import` in the image, with the same variables. The application is then served on <http://localhost:3000>.
+
+## Deployment
+
+The application is deployed on Heroku (design D9) from the same image, through `heroku.yml`, which runs the migrations at each release. First deployment, with the Heroku CLI, from the repository root:
+
+```bash
+heroku create
+```
+
+```bash
+heroku stack:set container
+```
+
+```bash
+heroku addons:create heroku-postgresql:essential-0
+```
+
+```bash
+heroku config:set SECRET_KEY_BASE=$(openssl rand -hex 64)
+```
+
+```bash
+git push heroku main
+```
+
+```bash
+heroku run bin/rails recipes:import
+```
+
+The import is only needed once, and again after a change to the vocabulary.
 
 ### Tests and checks
 
