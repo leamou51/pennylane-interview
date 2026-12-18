@@ -8,7 +8,9 @@ WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
-RUN npm run build
+RUN npm run build && \
+    mkdir shell && \
+    mv dist/index.html shell/index.html
 
 FROM ruby:${RUBY_VERSION} AS gems
 WORKDIR /rails
@@ -33,9 +35,8 @@ ENV RAILS_ENV=production \
 COPY --from=gems "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=gems /rails /rails
 COPY --from=frontend /frontend/dist/ /rails/public/
-RUN mkdir -p app/views/frontend && \
-    mv public/index.html app/views/frontend/index.html && \
-    useradd rails --create-home --shell /bin/bash && \
+COPY --from=frontend /frontend/shell/index.html /rails/app/views/frontend/index.html
+RUN useradd rails --create-home --shell /bin/bash && \
     chown -R rails:rails db log tmp
 USER rails
 EXPOSE 3000
