@@ -8,11 +8,9 @@
 
 - `backend/`: Ruby on Rails 8 API with PostgreSQL.
 - `frontend/`: Vite, React, TypeScript and Mantine.
-- `openspec/changes/add-recipe-finder-mvp/`: the specification and design of the project, written with [OpenSpec](https://github.com/Fission-AI/OpenSpec) before the code and kept up to date with it:
-  - `proposal.md`: why, and what is in and out of scope;
-  - `design.md`: the technical decisions D1 to D10, each with the alternatives considered and the measurements behind it;
-  - `specs/`: the expected behavior, requirement by requirement, with scenarios;
-  - `tasks.md`: the implementation steps, one pull request each.
+- `openspec/`: the specification and design of the project, written with [OpenSpec](https://github.com/Fission-AI/OpenSpec) before the code and kept up to date with it:
+  - `specs/`: the expected behavior of each capability, requirement by requirement, with scenarios;
+  - `changes/archive/2026-12-18-add-recipe-finder-mvp/`: the change that built the MVP, with `proposal.md` (why, and what is in and out of scope), `design.md` (the technical decisions D1 to D10, each with the alternatives considered and the measurements behind it) and `tasks.md` (the implementation steps, one pull request each).
 
 ## User stories
 
@@ -22,7 +20,7 @@
 
 ## Main technical choices
 
-The reasons and the alternatives are in [`design.md`](openspec/changes/add-recipe-finder-mvp/design.md).
+The reasons and the alternatives are in [`design.md`](openspec/changes/archive/2026-12-18-add-recipe-finder-mvp/design.md).
 
 - **A canonical ingredient vocabulary** (D3): recipe ingredients are free text, so 589 ingredients, with aliases and a "pantry basic" flag, are curated in a versioned YAML file, `backend/db/data/ingredients.yml`.
 - **Lines linked at import** (D4): each raw line is linked to the longest vocabulary term it contains; 98.3% of lines are linked.
