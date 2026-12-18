@@ -72,26 +72,32 @@ image_url
 
 ### D3. Canonical vocabulary: versioned YAML file
 
-`backend/db/data/ingredients.yml`:
+`backend/db/data/ingredients.yml`: 589 ingredients, each with a name, optional aliases and a "pantry basic" flag. It is edited by hand and is the source of truth.
 
 ```yaml
-- name: yeast
-  aliases: [active dry yeast, instant yeast]
-- name: flour
-  pantry: true
-  aliases: [all purpose flour, unbleached all purpose flour]
+- name: green onion
+  aliases: [scallion, spring onion]
 - name: dried basil
   pantry: true
+  aliases: [dried basil leaves]
 - name: basil
+  aliases: [fresh basil, basil leaves]
 ```
 
-It is bootstrapped once by an `ingredients:candidates` task that cleans each raw line (lowercase; strip ®/™, parentheses, everything after the first comma once descriptors are removed, everything after "or" / "for", quantities, units and descriptors from a closed list, stop words; singularize) and then outputs a CSV of names sorted by frequency with examples. The top of the list (~500 entries) is reviewed by hand, with help from an AI tool, then versioned. From then on the file is the source of truth.
+**Bootstrapping.** `bin/rails ingredients:candidates` (`IngredientLineCleaner`) turns each raw line into a candidate name: lowercase, accents and ®/™ removed, parentheses removed, first comma-separated segment that still has a name, leading quantities and units removed, cut at "or" / "for", descriptors ("chopped", "skinless"…) and filler words ("to taste"…) removed, words singularized. "dried", "fresh" and "ground" are kept, since they separate a dried spice from a fresh herb. It writes `backend/tmp/ingredient_candidates.csv` (or the path in `OUTPUT`): each name, its number of lines, its cumulative share and three example lines. On the dataset, 96,417 lines give 6,879 distinct names; the 500 most frequent cover 82.8% of lines, the 1,000 most frequent 89.2%. The vocabulary was built from the first ~900 names, with help from an AI tool, then versioned.
 
 Curation rules ("flat, merged" model):
-- Spelling variants and ingredients a home cook would swap without thinking: merged through aliases (white/yellow/sweet onion → "onion"; broth/stock; tomato/roma tomato).
-- Different ingredients sharing a word: separate entries ("cream cheese" ≠ "cheese", "onion powder" ≠ "onion", "rice vinegar" ≠ "rice").
-- "dried X" distinct from "X": cleaning does not strip "dried" and "fresh", because they separate a dried spice (basic) from a fresh herb.
-- Pantry basics: see the `ingredient-catalog` spec.
+- **One entry per ingredient a home cook would swap without thinking.** Variants become aliases: scallion → green onion, chicken stock → chicken broth, margarine → butter, red and green pepper → bell pepper, and the interchangeable pasta shapes (spaghetti, penne, macaroni, fettuccine…) → pasta. Lasagna noodles, egg noodles, orzo and Asian noodles stay separate.
+- **Aliases only where the words differ.** Linking (D4) keeps the longest name or alias contained in the raw line, so "1 cup shredded sharp Cheddar cheese" already matches "cheddar cheese". Aliases are for variants such as "parmigiano reggiano" → "parmesan cheese".
+- **Different ingredients sharing a word stay separate**: "cream cheese" and "cheese", "onion powder" and "onion", "rice vinegar" and "rice", "lemon extract" and "lemon".
+- **A plain herb is the fresh herb**: "thyme" is fresh, "dried thyme" is a pantry basic.
+- **Pantry basics** (80 entries), as listed in the `ingredient-catalog` spec: salt, black pepper, dried spices and herbs, olive, vegetable and canola oil, butter, all-purpose flour, white and brown sugar, water. Generic aliases ("pepper", "flour", "oil", "sugar") point to them.
+- **Ties are resolved with longer aliases**: "cherry tomatoes" would otherwise match "cherry" and "tomato" equally, so it is an alias of "tomato".
+- **Non-food items are left out** (toothpicks, aluminum foil, skewers): they stay unrecognized and never count as missing ingredients.
+
+**Use of AI.** The assistant read the candidate CSV, proposed the entries, aliases and pantry flags, and generated the sorted YAML with a one-off script that is not versioned. Most aliases come from the candidate list; 25 match no line of the dataset, mostly British spellings and synonyms from the assistant's general knowledge ("courgette", "aubergine"). They are kept on purpose: they cost nothing and help a user who types them.
+
+**Validation.** `spec/data/ingredients_yml_spec.rb` checks that names are unique and lowercase, that no name or alias belongs to two entries once singular and plural are ignored, and that the pantry basics of the spec are flagged while "basil", "sesame oil", "bread flour" and "confectioners sugar" are not. The import's coverage report measures the result: 98.3% of lines are linked. Whether each merge is right ("cooking spray" → "vegetable oil", "red pepper" → "bell pepper") is a judgment call that no test checks.
 
 *Alternatives:* `ILIKE` on raw text at query time ("egg" matches "eggplant", no missing-ingredient computation or clean autocomplete); vocabulary recomputed on every import (unstable, not reviewable); LLM extraction (opaque, still requires review); hierarchy with `parent_id` (asymmetric rule and more complex SQL for little gain).
 
